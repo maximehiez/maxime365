@@ -1,0 +1,89 @@
+---
+title: "Up to 10 years of recovery in Microsoft 365 Backup"
+meta_title: ""
+description: ""
+date: 2026-11-30T10:00:00-05:00
+image: "/images/blog/m365/m365_backup_10_year_recovery_windows_thumbnail.png"
+categories: ["Microsoft 365"]
+author: "Maxime Hiez"
+tags: ["Backup", "Security"]
+draft: false
+---
+---
+
+##### Introduction
+A backup policy is only as good as the period it covers : a deletion discovered eighteen months later has nothing to restore if the window is one year. *Microsoft 365 Backup* now accepts recovery windows of up to 10 years for *SharePoint* and *OneDrive*, up from 2 years since September 18, 2026 and 1 year before that. The change is generally available worldwide, has been documented on *Microsoft Learn* since October 31, 2026 and was announced in the Message Center on November 24, 2026 (*MC1567262*). No roadmap ID is published, and availability of the option in government clouds is not specified.
+
+---
+
+##### What changes in the backup policy
+For SharePoint and OneDrive, the window can be 3 months, 6 months, or 1 to 10 years in one-year steps. *Exchange* does not change : 3 months, 6 months, 1 year or 2 years. The default stays at 1 year, and existing policies keep it until someone changes them. No action is required to keep your current settings.
+
+The window is set per policy and applies to every item it contains. A site, a OneDrive account or a mailbox can belong to only one policy, and each workload is limited to 100 policies of up to 100 000 items. Two different windows therefore mean two policies.
+
+To set it, in the *Microsoft 365 Admin Center* :
+- Open *Settings* > *Microsoft 365 Backup*, then *Set up policy* for SharePoint or OneDrive
+- Choose the value in *Recovery window*, on the *Backup Settings* page
+- On an active policy, change *Recovery window* then click *Update policy*
+
+You need to be a SharePoint Administrator or a Global Administrator. Extending the window applies immediately. Shortening it, or moving an item to a policy with a shorter window, is destructive : older restore points are only deleted after a 30-day grace period. The window cannot be changed on a paused policy or one that is running.
+
+<Notice type="note">An item removed from a policy keeps the last window applied and appears in *Removed items* until it expires. Its backups are not deleted and are still billed.</Notice>
+
+---
+
+##### What the window does not change
+Extending the window does not create older restore points and does not recover those that have already expired : history builds up from the moment protection starts. A 10-year window therefore does not give you 10 years of history on day one.
+
+The frequency of restore points stays the same. For a full site or account, a restore point is created every 10 minutes over the last two weeks, then every week until the end of the window. Beyond 14 days, the recovery point objective is therefore one week.
+
+Granular file and folder restore stays limited to the last 14 days, whatever the window. An older restore point only allows a full restore of the site or account. To retrieve a single older file, you need to restore the full site or account to a new site, then copy the file back to its original location.
+
+Other limits worth knowing with a window this long :
+- <u>*Purview* retention</u> : Retention and deletion policies do not apply to backups, and the window depends only on the backup policy. Restored data then falls back under the active policies
+- <u>*eDiscovery*</u> : A search does not find data that exists only in backups
+- <u>GDPR requests</u> : Deletions made in the tenant do not delete anything in the backups and must be replayed after a restore
+- <u>Sensitivity Labels</u> : They return to their state at the restore point
+
+Backup is not fully immutable storage : deleting backups is not blocked.
+
+---
+
+##### Cost and restore plan
+Extending the window adds no price. The billed volume does, however, include active content and the deleted or versioned data kept for recovery, until it expires. With a one-year window, a 1GB site reduced to 0.5GB after a deletion is still billed at 1GB until the end of the year. With 10 years, the logic is the same : deleted data stays billable for longer. The frequency of restore points has no significant effect on cost.
+
+For a restore plan, this leads to a few decisions :
+- Group sites by criticality in separate policies, with a long window only where it is justified
+- Monitor the deleted or versioned volume of the sites concerned before extending the window
+- Plan full restores for any need beyond 14 days
+
+<Notice type="note">Billing is *Pay-As-You-Go* through an Azure subscription : 0.15$ USD per GB per month of protected content, restores are free.</Notice>
+
+---
+
+##### Conclusion
+A 10-year window serves the long-term recovery of a critical site or account, not archiving : it replaces neither Purview retention nor eDiscovery, and it only fills up over time. It is best to review your existing policies, extend the window for the sites that deserve it and keep an eye on the bill for deleted content. Availability in government clouds still needs to be checked before you commit to it.
+
+---
+
+##### Sources
+[Microsoft Learn - What's new in Microsoft 365 Backup](https://learn.microsoft.com/en-us/microsoft-365/backup/backup-whats-new)
+
+[Microsoft Learn - Create, view, and edit backup policies in Microsoft 365 Backup](https://learn.microsoft.com/en-us/microsoft-365/backup/backup-view-edit-policies)
+
+[Microsoft Learn - Restore data in Microsoft 365 Backup](https://learn.microsoft.com/en-us/microsoft-365/backup/backup-restore-data)
+
+[Microsoft Learn - Microsoft 365 Backup overview](https://learn.microsoft.com/en-us/microsoft-365/backup/backup-overview)
+
+[Microsoft Learn - Microsoft 365 Backup pricing model](https://learn.microsoft.com/en-us/microsoft-365/backup/backup-pricing)
+
+[Microsoft Learn - Privacy, security, and compliance in Microsoft 365 Backup](https://learn.microsoft.com/en-us/microsoft-365/backup/backup-privacy-security)
+
+[Microsoft Learn - Microsoft 365 Backup frequently asked questions](https://learn.microsoft.com/en-us/microsoft-365/backup/backup-faq)
+
+---
+
+
+Did you enjoy this post ? If you have any questions, comments or suggestions, please feel free to send me a message from the contact form.
+
+Don't forget to follow us and share this post.

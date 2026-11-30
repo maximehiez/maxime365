@@ -1,0 +1,89 @@
+---
+title: "Restauration jusqu'à 10 ans dans Microsoft 365 Backup"
+meta_title: ""
+description: ""
+date: 2026-11-30T10:00:00-05:00
+image: "/images/blog/m365/m365_backup_10_year_recovery_windows_thumbnail.png"
+categories: ["Microsoft 365"]
+author: "Maxime Hiez"
+tags: ["Sauvegarde", "Sécurité"]
+draft: false
+---
+---
+
+##### Introduction
+Une politique de sauvegarde ne vaut que par la période qu'elle couvre : une suppression découverte dix-huit mois plus tard n'a rien à restaurer si la fenêtre est d'un an. *Microsoft 365 Backup* accepte maintenant, pour *SharePoint* et *OneDrive*, des fenêtres de restauration allant jusqu'à 10 ans, contre 2 ans depuis le 18 Septembre 2026 et 1 an auparavant. Le changement est en disponibilité générale à l'échelle mondiale, documenté dans *Microsoft Learn* depuis le 31 Octobre 2026 et annoncé dans le Message Center le 24 Novembre 2026 (*MC1567262*). Aucun identifiant de roadmap n'est publié, et la disponibilité de l'option dans les clouds gouvernementaux n'est pas précisée.
+
+---
+
+##### Ce qui change dans la politique de sauvegarde
+Pour SharePoint et OneDrive, la fenêtre peut être de 3 mois, 6 mois, ou de 1 à 10 ans par pas d'un an. *Exchange* ne bouge pas : 3 mois, 6 mois, 1 an ou 2 ans. La valeur par défaut reste 1 an, et les politiques existantes la conservent tant que personne ne les modifie. Aucune action n'est requise pour garder les réglages actuels.
+
+La fenêtre se règle par politique et s'applique à tous les éléments qu'elle contient. Un site, un compte OneDrive ou une boîte aux lettres ne peut appartenir qu'à une seule politique, et chaque charge de travail est limitée à 100 politiques de 100 000 éléments au plus. Deux fenêtres différentes imposent donc deux politiques.
+
+Pour la régler, dans le *Microsoft 365 Admin Center* :
+- Ouvrir *Settings* > *Microsoft 365 Backup*, puis *Set up policy* pour SharePoint ou OneDrive
+- Choisir la valeur dans *Recovery window*, sur la page *Backup Settings*
+- Sur une politique active, modifier *Recovery window* puis *Update policy*
+
+Il faut être administrateur SharePoint ou administrateur général. Allonger la fenêtre s'applique immédiatement. La raccourcir, ou déplacer un élément vers une politique à fenêtre plus courte, est destructeur : les points plus anciens ne sont supprimés qu'après un délai de grâce de 30 jours. La fenêtre ne se modifie pas sur une politique en pause ou en cours d'exécution.
+
+<Notice type="note">Un élément retiré d'une politique garde la dernière fenêtre appliquée et apparaît dans *Removed items* jusqu'à son terme. Ses sauvegardes ne sont pas supprimées et restent facturées.</Notice>
+
+---
+
+##### Ce que la fenêtre ne change pas
+Allonger la fenêtre ne crée aucun point plus ancien et ne récupère pas ceux qui ont déjà expiré : l'historique s'accumule à partir du début de la protection. Une fenêtre de 10 ans n'offre donc pas 10 ans d'historique le premier jour.
+
+La fréquence des points de restauration reste la même. Pour un site ou un compte complet, un point est créé toutes les 10 minutes sur les deux dernières semaines, puis chaque semaine jusqu'à la fin de la fenêtre. Au-delà de 14 jours, l'objectif de point de récupération est donc d'une semaine.
+
+La restauration granulaire de fichiers et de dossiers reste limitée aux 14 derniers jours, quelle que soit la fenêtre. Un point plus ancien ne permet qu'une restauration complète du site ou du compte. Pour retrouver un seul fichier plus ancien, il faut restaurer le site ou le compte complet vers un nouveau site, puis copier le fichier vers l'emplacement d'origine.
+
+Autres limites utiles avec une fenêtre aussi longue :
+- <u>Rétention *Purview*</u> : Les politiques de rétention et de suppression ne s'appliquent pas aux sauvegardes, la fenêtre dépend uniquement de la politique de sauvegarde. Les données restaurées retombent ensuite sous les politiques actives
+- <u>*eDiscovery*</u> : Une recherche ne trouve pas les données qui n'existent que dans les sauvegardes
+- <u>Demandes RGPD</u> : Les suppressions faites dans le tenant ne suppriment rien dans les sauvegardes et sont à rejouer après une restauration
+- <u>Étiquettes de confidentialité</u> : Elles reviennent à leur état du point de restauration
+
+La sauvegarde n'est pas un stockage entièrement immuable : la suppression des sauvegardes n'est pas bloquée.
+
+---
+
+##### Coût et plan de restauration
+Allonger la fenêtre n'ajoute aucun tarif. Le volume facturé comprend toutefois le contenu actif et les données supprimées ou versionnées conservées pour la restauration, jusqu'à leur expiration. Avec une fenêtre d'un an, un site de 1Go réduit à 0.5Go à la suite d'une suppression reste facturé 1Go jusqu'à la fin de l'année. Avec 10 ans, la logique est la même : les données supprimées restent facturables plus longtemps. La fréquence des points n'influence pas sensiblement le coût.
+
+Pour un plan de restauration, cela conduit à quelques décisions :
+- Regrouper les sites par criticité dans des politiques distinctes, avec une fenêtre longue seulement là où elle se justifie
+- Surveiller le volume supprimé ou versionné des sites concernés avant d'allonger la fenêtre
+- Prévoir des restaurations complètes pour tout besoin au-delà de 14 jours
+
+<Notice type="note">Facturation en *Pay-As-You-Go* via un abonnement Azure : 0.15$ USD par Go par mois de contenu protégé, restaurations gratuites.</Notice>
+
+---
+
+##### Conclusion
+Une fenêtre de 10 ans sert la restauration à long terme d'un site ou d'un compte critique, pas l'archivage : elle ne remplace ni la rétention Purview ni eDiscovery, et elle se remplit seulement avec le temps. Il vaut mieux passer en revue les politiques existantes, allonger la fenêtre des sites qui le méritent et suivre la facture des contenus supprimés. Il reste à vérifier la disponibilité dans les clouds gouvernementaux avant d'en faire un engagement.
+
+---
+
+##### Sources
+[Microsoft Learn - Nouveautés de Sauvegarde Microsoft 365](https://learn.microsoft.com/fr-ca/microsoft-365/backup/backup-whats-new)
+
+[Microsoft Learn - Créer, afficher et modifier des stratégies de sauvegarde dans Sauvegarde Microsoft 365](https://learn.microsoft.com/fr-ca/microsoft-365/backup/backup-view-edit-policies)
+
+[Microsoft Learn - Restaurer des données dans Sauvegarde Microsoft 365](https://learn.microsoft.com/fr-ca/microsoft-365/backup/backup-restore-data)
+
+[Microsoft Learn - Vue d’ensemble de la Sauvegarde Microsoft 365](https://learn.microsoft.com/fr-ca/microsoft-365/backup/backup-overview)
+
+[Microsoft Learn - Modèle de tarification de Sauvegarde Microsoft 365](https://learn.microsoft.com/fr-ca/microsoft-365/backup/backup-pricing)
+
+[Microsoft Learn - Confidentialité, sécurité et conformité dans la Sauvegarde Microsoft 365](https://learn.microsoft.com/fr-ca/microsoft-365/backup/backup-privacy-security)
+
+[Microsoft Learn - Forum aux questions sur la solution de sauvegarde Microsoft 365](https://learn.microsoft.com/fr-ca/microsoft-365/backup/backup-faq)
+
+---
+
+
+Avez-vous apprécié cet article ? Vous avez des questions, commentaires ou suggestions, n'hésitez pas à m'envoyer un message depuis le formulaire de contact.
+
+N'oubliez pas de nous suivre et de partager cet article.
