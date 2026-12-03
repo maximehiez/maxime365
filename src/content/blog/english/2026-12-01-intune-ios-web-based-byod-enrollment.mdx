@@ -1,0 +1,88 @@
+---
+title: "Web-based BYOD enrollment on iOS and iPadOS in Intune"
+meta_title: ""
+description: ""
+date: 2026-12-01T10:00:00-05:00
+image: "/images/blog/intune/intune_ios_web_based_byod_enrollment_thumbnail.png"
+categories: ["Intune"]
+author: "Maxime Hiez"
+tags: ["Apple", "iOS", "iPadOS", "BYOD"]
+draft: false
+---
+---
+
+##### Introduction
+For personal iOS and iPadOS devices, *Microsoft Intune* offers two enrollment methods : with the *Company Portal* app or through web-based device enrollment. The second is available today, and message *MC1476216* announces that it will become the default method for new iOS/iPadOS enrollment profiles in early 2027, with no more precise date, and that existing profiles will not change.
+
+---
+
+##### How does web-based enrollment work ?
+Web-based enrollment is a device enrollment for BYOD scenarios : it gives access to a limited set of management settings and actions, to protect work data without touching personal data. The Company Portal app is not needed : everything happens in *Safari* and in the device settings, and only *Microsoft Authenticator* must be installed. Safari is the only supported browser.
+
+The user starts from a work app, which redirects to the Company Portal website, or from https://portal.manage.microsoft.com/enrollment/webenrollment/ios, which you share if Conditional Access is not used. They download the management profile, install it in Settings, wait for Authenticator to install, then resolve the compliance prompts and select *Recheck*.
+
+Once the device is enrolled, the features are the same as with app-based enrollment : *Rename* (display name in the Company Portal only), *Remove*, *Remote lock* and *Check status*.
+
+Two version thresholds coexist. The Microsoft Learn pages on web-based enrollment state iOS/iPadOS 15 or later. But Intune now requires iOS/iPadOS 18 or later for standard management, the Company Portal and app protection, since service release 2609 (week of September 28, 2026). It is therefore better to plan for 18.
+
+---
+
+##### How does it differ from Company Portal enrollment ?
+|                              | App-based                        | Web-based              |
+| :--------------------------: | :------------------------------: | :--------------------: |
+| Required apps                | Company Portal and Authenticator | Authenticator          |
+| Where enrollment takes place | Company Portal, Safari, Settings | Safari and Settings    |
+| Supported version (Learn)    | iOS/iPadOS 14 or later           | iOS/iPadOS 15 or later |
+| Just-in-time registration    | Supported                        | Supported              |
+
+In both cases, enrollment is user-initiated, with no reset and no supervision. Microsoft recommends web-based enrollment with just-in-time registration (*JIT registration*) and single sign-on as the most secure method for device attestation. It does not require a Managed Apple Account.
+
+---
+
+##### What needs to be configured ?
+The tenant prerequisites are the MDM authority and the Apple MDM push certificate. Three steps follow :
+- <u>Just-in-time registration</u> : An iOS/iPadOS device configuration policy, under *Device features* > *Single sign-on app extension*, with the *Microsoft Entra ID* type
+- <u>Enrollment profile</u> : An iOS/iPadOS profile whose enrollment type is *Web based device enrollment*, assigned to all users or to a group
+- <u>User preparation</u> : Instructions, the enrollment address and, as a best practice, the Company Portal deployed as a web app
+
+In the single sign-on policy, the additional configuration key *device_registration* is of type *String* with the value *\{\{DEVICEREGISTRATION\}\}*. The *browser_sso_interaction_enabled* key, of type *Integer* with the value 1, is recommended. Spaces before or after the key or the value stop JIT from working. Do not add the Authenticator bundle ID or those of Microsoft apps ; Authenticator must be assigned as a required app.
+
+The profile is created under *Devices* > *Enrollment* > *Apple* tab > *Enrollment types*, or under *Devices* > *By platform* > *iOS/iPadOS* > *Device onboarding* > *Enrollment* > *Enrollment types* : two Learn pages give two paths. The higher-priority profile applies. JIT compliance remediation turns on by itself on devices targeted by compliance policies, which must therefore be assigned.
+
+---
+
+##### Limits and points of attention
+The management profile must be downloaded in Safari, and the user has a limited time to install it in Settings, otherwise it has to be downloaded again. Sign-in failures are possible while Authenticator is still deploying : just wait a few minutes. ACME certificates only apply to new enrollments (iOS 16.0 or iPadOS 16.1 and later).
+
+One known issue is still listed on Learn : with web-based enrollment and JIT, the Company Portal for iOS does not recognize enrolled devices if the single sign-on extension policy is missing. The workaround is to deploy that policy or a web clip to the Company Portal website.
+
+Two service changes affect JIT. With release 2611, Intune is expected to turn on JIT by itself for eligible tenants, those that require Authenticator and have a single sign-on policy without JIT configuration. From the November 2026 release, a new acknowledgment is also expected to remind you to configure JIT when renewing the Apple MDM push certificate. Both items are in the *In development* state, so their dates may change.
+
+<Notice type="info">According to *MC1476216*, without just-in-time registration and Microsoft Authenticator configured, users may be unable to register their device or access protected resources.</Notice>
+
+---
+
+##### Conclusion
+The Company Portal isn't deprecated on iOS/iPadOS, but web-based enrollment is becoming the standard, so it's worth getting ready. The most useful step now is to deploy the single sign-on policy with JIT and Authenticator as a required app, then test the web profile on a pilot group, without forgetting the user documentation. Keep an eye on the Company Portal known issue as long as Learn does not list it as resolved.
+
+---
+
+##### Sources
+[Microsoft - Techcommunity](https://techcommunity.microsoft.com/t5/intune-customer-success/use-web-based-device-enrollment-for-byod-enrollment-on-ios/ba-p/4576027)
+
+[Microsoft Learn - Set up web based device enrollment](https://learn.microsoft.com/en-us/intune/device-enrollment/apple/setup-web-based-ios)
+
+[Microsoft Learn - Apple device enrollment overview in Microsoft Intune](https://learn.microsoft.com/en-us/intune/device-enrollment/apple/personal-device-options-ios)
+
+[Microsoft Learn - Set up just-in-time registration in Microsoft Intune](https://learn.microsoft.com/en-us/intune/device-enrollment/apple/setup-just-in-time-registration)
+
+[Microsoft Learn - In development for Microsoft Intune](https://learn.microsoft.com/en-us/intune/whats-new/in-development)
+
+[Microsoft Learn - What's new in Microsoft Intune](https://learn.microsoft.com/en-us/intune/whats-new)
+
+---
+
+
+Did you enjoy this post ? If you have any questions, comments or suggestions, please feel free to send me a message from the contact form.
+
+Don't forget to follow us and share this post.

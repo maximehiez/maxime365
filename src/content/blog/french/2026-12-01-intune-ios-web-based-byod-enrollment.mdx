@@ -1,0 +1,88 @@
+---
+title: "Inscription BYOD par le web sur iOS et iPadOS dans Intune"
+meta_title: ""
+description: ""
+date: 2026-12-01T10:00:00-05:00
+image: "/images/blog/intune/intune_ios_web_based_byod_enrollment_thumbnail.png"
+categories: ["Intune"]
+author: "Maxime Hiez"
+tags: ["Apple", "iOS", "iPadOS", "BYOD"]
+draft: false
+---
+---
+
+##### Introduction
+Pour les appareils personnels sous iOS et iPadOS, *Microsoft Intune* propose deux méthodes d'inscription : avec l'application *Company Portal* ou par le web (*web based device enrollment*). La seconde est disponible aujourd'hui, et le message *MC1476216* annonce qu'elle deviendra la méthode par défaut des nouveaux profils d'inscription iOS/iPadOS début 2027, sans date plus précise, et que les profils existants ne changent pas. 
+
+---
+
+##### Comment fonctionne l'inscription par le web ?
+L'inscription par le web est une inscription d'appareil pour les scénarios BYOD : elle donne accès à un ensemble limité de paramètres et d'actions de gestion, pour protéger les données de travail sans toucher au personnel. L'application Company Portal n'est pas nécessaire : tout se passe dans *Safari* et dans les réglages de l'appareil, et seule *Microsoft Authenticator* doit être présente. Safari est le seul navigateur pris en charge.
+
+L'utilisateur démarre depuis une application professionnelle, qui le redirige vers le site web du Company Portal, ou depuis https://portal.manage.microsoft.com/enrollment/webenrollment/ios, à partager si l'accès conditionnel n'est pas utilisé. Il télécharge le profil de gestion, l'installe dans les réglages, attend l'installation d'Authenticator, puis résout les invites de conformité et sélectionne *Recheck*.
+
+Une fois l'appareil inscrit, les fonctions sont les mêmes qu'avec l'inscription par application : *Rename* (nom affiché dans le Company Portal seulement), *Remove*, *Remote lock* et *Check status*.
+
+Deux seuils de version coexistent. Les pages Microsoft Learn sur l'inscription par le web indiquent iOS/iPadOS 15 ou ultérieur. Mais Intune exige désormais iOS/iPadOS 18 ou ultérieur pour la gestion standard, le Company Portal et la protection des applications, depuis la version de service 2609 (semaine du 28 Septembre 2026). Il vaut donc mieux planifier sur 18.
+
+---
+
+##### Quelles différences avec l'inscription par le Company Portal ?
+|                                 | Par application                  | Par le web                 |
+| :-----------------------------: | :------------------------------: | :------------------------: |
+| Applications requises           | Company Portal et Authenticator  | Authenticator              |
+| Où se déroule l'inscription     | Company Portal, Safari, réglages | Safari et réglages         |
+| Version prise en charge (Learn) | iOS/iPadOS 14 ou ultérieur       | iOS/iPadOS 15 ou ultérieur |
+| Inscription juste-à-temps       | Prise en charge                  | Prise en charge            |
+
+Dans les deux cas, l'inscription vient de l'utilisateur, sans réinitialisation ni supervision. Microsoft recommande l'inscription par le web avec l'inscription juste-à-temps (*JIT registration*) et l'authentification unique comme méthode la plus sûre pour l'attestation de l'appareil. Elle ne demande pas d'identifiant Apple géré.
+
+---
+
+##### Que faut-il configurer ?
+Les prérequis du tenant sont l'autorité MDM et le certificat push MDM d'Apple. Trois étapes suivent :
+- <u>Inscription juste-à-temps</u> : Une stratégie de configuration d'appareil iOS/iPadOS, dans *Device features* > *Single sign-on app extension*, avec le type *Microsoft Entra ID*
+- <u>Profil d'inscription</u> : Un profil iOS/iPadOS dont le type d'inscription est *Web based device enrollment*, assigné à tous les utilisateurs ou à un groupe
+- <u>Préparation des utilisateurs</u> : Instructions, adresse d'inscription et, en bonne pratique, le Company Portal déployé en web app
+
+Dans la stratégie d'authentification unique, la clé de configuration supplémentaire *device_registration* est de type *String* avec la valeur *\{\{DEVICEREGISTRATION\}\}*. La clé *browser_sso_interaction_enabled*, de type *Integer* et de valeur 1, est recommandée. Les espaces avant ou après la clé ou la valeur empêchent le JIT de fonctionner. Il ne faut pas ajouter l'identifiant de bundle d'Authenticator ni ceux des applications Microsoft ; Authenticator doit être assigné comme application requise.
+
+Le profil se crée dans *Devices* > *Enrollment* > onglet *Apple* > *Enrollment types*, ou dans *Devices* > *By platform* > *iOS/iPadOS* > *Device onboarding* > *Enrollment* > *Enrollment types* : deux pages Learn donnent deux chemins. Le profil de priorité supérieure s'applique. La remédiation de conformité JIT s'active seule sur les appareils ciblés par des politiques de conformité, qui doivent donc être assignées.
+
+---
+
+##### Limites et points d'attention
+Le profil de gestion téléchargé doit l'être dans Safari, et l'utilisateur dispose d'un temps limité pour l'installer dans les réglages, sans quoi il faut le télécharger de nouveau. Des échecs de connexion sont possibles tant qu'Authenticator se déploie : il suffit d'attendre quelques minutes. Les certificats ACME ne concernent que les nouvelles inscriptions (iOS 16.0 ou iPadOS 16.1 et ultérieurs).
+
+Un problème connu reste listé sur Learn : avec l'inscription par le web et le JIT, le Company Portal pour iOS ne reconnaît pas les appareils inscrits si la stratégie d'extension d'authentification unique est absente. Le contournement : déployer cette stratégie ou un raccourci web vers le site du Company Portal.
+
+Deux changements de service touchent le JIT. Avec la version 2611, Intune doit activer le JIT seul pour les tenants admissibles, ceux qui exigent Authenticator et ont une stratégie d'authentification unique sans configuration JIT. Dès la version de Novembre 2026, une confirmation doit aussi rappeler de configurer le JIT au renouvellement du certificat push MDM d'Apple. Les deux éléments sont à l'état *In development*, leurs dates peuvent changer.
+
+<Notice type="info">Selon *MC1476216*, sans inscription juste-à-temps ni Microsoft Authenticator configurés, les utilisateurs risquent de ne pas pouvoir enregistrer leur appareil ni accéder aux ressources protégées.</Notice>
+
+---
+
+##### Conclusion
+Le Company Portal n'est pas déprécié sur iOS/iPadOS, mais la méthode par le web devient la référence : autant s'y préparer. Le plus utile maintenant est de déployer la stratégie d'authentification unique avec le JIT et Authenticator requis, puis de tester le profil web sur un groupe pilote, sans oublier la documentation des utilisateurs. Il faut aussi surveiller le problème connu du Company Portal tant que Learn ne le donne pas comme résolu.
+
+---
+
+##### Sources
+[Microsoft - Techcommunity](https://techcommunity.microsoft.com/t5/intune-customer-success/use-web-based-device-enrollment-for-byod-enrollment-on-ios/ba-p/4576027)
+
+[Microsoft Learn - Configurer l’inscription des appareils web pour iOS](https://learn.microsoft.com/fr-ca/intune/device-enrollment/apple/setup-web-based-ios)
+
+[Microsoft Learn - Vue d’ensemble de l’inscription des appareils Apple dans Microsoft Intune](https://learn.microsoft.com/fr-ca/intune/device-enrollment/apple/personal-device-options-ios)
+
+[Microsoft Learn - Configurer l’inscription juste-à-temps dans Microsoft Intune](https://learn.microsoft.com/fr-ca/intune/device-enrollment/apple/setup-just-in-time-registration)
+
+[Microsoft Learn - En développement pour Microsoft Intune](https://learn.microsoft.com/fr-ca/intune/whats-new/in-development)
+
+[Microsoft Learn - Nouveautés de Microsoft Intune](https://learn.microsoft.com/fr-ca/intune/whats-new)
+
+---
+
+
+Avez-vous apprécié cet article ? Vous avez des questions, commentaires ou suggestions, n'hésitez pas à m'envoyer un message depuis le formulaire de contact.
+
+N'oubliez pas de nous suivre et de partager cet article.
