@@ -1,0 +1,81 @@
+---
+title: "Mistral Multimodal Embed, un modèle d'embedding ouvert"
+meta_title: ""
+description: ""
+date: 2026-12-03T10:00:00-05:00
+image: "/images/blog/ai/ai_mistral_multimodal_embed_thumbnail.png"
+categories: ["Mistral AI"]
+author: "Maxime Hiez"
+tags: ["IA", "Multimodal"]
+draft: false
+---
+---
+
+##### Introduction
+Chercher une image avec une phrase, retrouver un extrait vidéo avec une photo, comparer des textes écrits dans plusieurs langues : toutes ces recherches reposent sur des embeddings, des vecteurs qui représentent le contenu. *Mistral AI* a annoncé, le 30 Novembre 2026, *Mistral Multimodal Embed*, que Mistral surnomme *Clipstral*, un modèle qui place les images, les vidéos et le texte multilingue dans un seul espace d'embedding. Ses poids et son code d'inférence sont publiés sous licence *Apache 2.0*.
+
+---
+
+##### Un seul espace pour l'image, la vidéo et le texte
+Clipstral est un double encodeur contrastif : une image, un clip vidéo ou un texte donnent chacun un vecteur de 1024 dimensions, comparable à celui des deux autres types de contenu. Une requête en texte peut donc retrouver une image ou une vidéo, et inversement.
+
+Le modèle totalise 1.24 milliard de paramètres, répartis entre trois composants :
+- <u>Vision</u> : 409 millions de paramètres
+- <u>Vidéo</u> : 50 millions de paramètres
+- <u>Texte</u> : 783 millions de paramètres
+
+<br/>
+Côté entrées, les images sont traitées dans leur résolution et leur format d'origine, testés de 224 à 1036 pixels. Les vidéos sont des clips de 16 images, et les textes n'ont pas de longueur imposée, avec un tokenizer multilingue d'environ 131 000 entrées.
+
+![image](/images/blog/ai/ai_mistral_multimodal_embed_001.png)
+
+---
+
+##### Performances
+Les résultats sont ceux de Mistral, obtenus avec un protocole unifié : 14 encodeurs à poids ouverts comparés sur 37 benchmarks, chaque modèle étant évalué à sa meilleure résolution testée.
+
+Voici les benchmarks dont les valeurs sont données une à une pour chaque modèle ; un tiret indique une valeur absente :
+
+|                                 | Mistral Multimodal Embed | PE-Core-G | MetaCLIP 2-bigG | Qwen3-VL-Embedding-2B | EmbeddingGemma 2 | TIPSv2-L |
+| :-----------------------------: | :----------------------: | :-------: | :-------------: | :-------------------: | :--------------: | :------: |
+| Classification d'images (top-1) | 79.2                     | 81.6      | 79.1            | -                     | -                | -        |
+| Recherche longue (R@1)          | 71.2                     | 64.5      | -               | 69.8                  | 69.7             | -        |
+| XM3600, 36 langues (R@1)        | 59.7                     | 14.8      | 56.6            | 55.0                  | 53.7             | 5.2      |
+| XM3600, anglais (R@1)           | 57.8                     | 56.3      | 51.1            | 59.1                  | 58.5             | 60.1     |
+
+En classification d'images, *PE-Core-G* (2.42 milliards de paramètres) fait mieux avec 81.6%, tandis que *PE-Core-L* (78.8%) et *SigLIP2-g* (78.4%) se placent juste derrière. Le modèle ne domine donc pas ce test. Il se démarque davantage sur la recherche avec de longs contextes et sur *XM3600* pour l'ensemble des 36 langues. En anglais seul, *TIPSv2-L* (60.1), *Qwen3-VL-Embedding-2B* (59.1) et *EmbeddingGemma 2* (58.5) passent devant ses 57.8.
+
+Mistral publie aussi des moyennes pour la recherche d'images (80.2 en R@1, face à des modèles allant jusqu'à 4 milliards de paramètres), la recherche vidéo (64.0 en R@1) et la classification vidéo (57.0 en top-1). En classification vidéo, *Qwen3-VL-Embedding* (2B et 8B) fait mieux, et en recherche, la version 8B le dépasse aussi, selon Mistral.
+
+<Notice type="note">Les benchmarks sont ceux de Mistral, avec son propre protocole : ils demandent à être confirmés sur ses propres données.</Notice>
+
+---
+
+##### Déploiement et licence
+Les poids et le code d'inférence sont disponibles sur *Hugging Face* sous licence Apache 2.0, et le modèle tourne sur un seul GPU *NVIDIA H100* ou *H200*. Il peut être déployé sur site (on-premise) ou dans un cloud privé virtuel (VPC), Mistral dit déjà ajuster Clipstral (*fine-tuning*) avec *Mistral Forge* pour des recherches et des classifications propres à un domaine, sur contact.
+
+---
+
+##### Tarification et disponibilité
+Les poids sont publiés sur Hugging Face. L'annonce ne donne aucun tarif et ne mentionne ni API hébergée, ni limites de débit, ni quotas.
+
+<Notice type="note">L'annonce ne donne ni tarif ni API hébergée : les poids sur Hugging Face sont, à ce jour, la seule voie d'accès indiquée.</Notice>
+
+---
+
+##### Conclusion
+Clipstral s'adresse aux équipes qui construisent une recherche sur des images, des vidéos et du texte multilingue, et qui veulent garder le modèle sur leurs propres GPU. Ses atouts : la recherche multilingue sur image et vidéo avec un texte long, la licence Apache 2.0 et l'exécution sur un seul GPU. La classification d'images, la classification vidéo et la recherche en anglais montrent en revanche des concurrents devant. Avant d'adopter le modèle, mieux vaut le tester sur ses propres données, puisque les chiffres publiés sont ceux de Mistral.
+
+---
+
+##### Sources
+[Mistral AI - Mistral Multimodal Embed](https://mistral.ai/news/mistral-multimodal-embed)
+
+[Tester Le Chat de Mistral AI](https://chat.mistral.ai/chat)
+
+---
+
+
+Avez-vous apprécié cet article ? Vous avez des questions, commentaires ou suggestions, n'hésitez pas à m'envoyer un message depuis le formulaire de contact.
+
+N'oubliez pas de nous suivre et de partager cet article.

@@ -1,0 +1,89 @@
+---
+title: "Entra Seamless SSO durci par la liaison de canal Kerberos"
+meta_title: ""
+description: ""
+date: 2026-12-05T10:00:00-05:00
+image: "/images/blog/entra/entra_seamless_sso_kerberos_channel_binding_thumbnail.png"
+categories: ["Entra ID"]
+author: "Maxime Hiez"
+tags: ["Sécurité", "Hybride", "Microsoft Graph"]
+draft: false
+---
+---
+
+##### Introduction
+*Microsoft Entra Seamless SSO* ouvre la session silencieusement aux utilisateurs des appareils joints au domaine, par *Kerberos*, un chemin de connexion que l'on regarde rarement. Il reçoit maintenant la liaison de canal (*Kerberos channel binding*), qui lie l'échange Kerberos à la connexion TLS pour bloquer les attaques par relais d'identifiants. Le changement est annoncé dans le *Message Center* sous *MC1574657* (publié le 1er Décembre 2026, type *New feature*, aucun identifiant de feuille de route). Le contrôle passe par une API *Microsoft Graph* en */beta*, et un tenant qui ne fait rien n'a pas forcément le comportement qu'il croit.
+
+---
+
+##### Ce que fait la liaison de canal
+Le jeton de liaison de canal est dérivé du certificat du serveur TLS (modèle *tls-server-end-point*), et non d'une session TLS unique. Il ne concerne que le flux Kerberos de Seamless SSO, aussi appelé *Desktop SSO*. L'authentification par jeton d'actualisation principal (*PRT*) n'est pas touchée.
+
+Seul le chemin de connexion vers Entra est concerné, pas la liaison de canal sur vos propres serveurs d'applications ou contrôleurs de domaine. Aucune modification de *AZUREADSSOACC* ni rotation des clés Kerberos n'est nécessaire pour l'appliquer. Seamless SSO est pris en charge dans Azure global, Azure Government et Azure China (21Vianet).
+
+---
+
+##### Ce qui peut casser
+Quatre situations font échouer la validation :
+- Une inspection TLS ou un proxy qui remplace le certificat
+- Un client qui n'envoie aucun jeton de liaison de canal
+- Un jeton invalide ou qui ne correspond pas
+- Des réglages client qui suppriment la protection étendue (*Extended Protection for Authentication*)
+
+<br/>
+
+Côté navigateurs, *Edge* et *Chrome* fournissent l'information requise. *Firefox* ne la fournit pas actuellement : il perd Seamless SSO sous application stricte, mais peut toujours ouvrir une session autrement. La prise en charge de Kerberos ne garantit pas celle de la liaison de canal, et la configuration de navigateur du guide de démarrage n'est pas une matrice de compatibilité.
+
+L'échec n'est pas un verrouillage. La demande Kerberos est rejetée, l'utilisateur retombe sur l'authentification cloud et saisit ses identifiants. Une connexion réussie ne prouve donc rien, et sur un appareil Windows, l'ouverture de session peut venir du PRT plutôt que de Seamless SSO.
+
+---
+
+##### Comment vérifier
+Dans le *Microsoft Entra Admin Center*, *Monitoring & health* > *Sign-in logs* > *Authentication details*, puis *Basic info* > *Incoming token type*. La valeur *"Primary refresh token"* indique un PRT, donc pas un test de Seamless SSO. Via Graph, la propriété *authenticationProtocol* de la ressource *signIn* vaut *"seamlessSso"* pour Seamless SSO, et *"prtGrant"*, *"prtBrokerBased"* ou *"prtNonBrokerBased"* pour les flux PRT. La requête demande l'en-tête *Prefer: include-unknown-enum-members*, et la lecture des journaux exige au moins le rôle *Reports Reader*.
+
+La commande *dsregcmd /status* (*SSO State*, *AzureAdPrt : YES*) confirme qu'un PRT existe sur l'appareil, pas qu'une connexion précise l'a utilisé.
+
+---
+
+##### Ce que l'administrateur contrôle
+Le réglage est une stratégie Graph à l'échelle du tenant, sans ciblage par utilisateur ni par groupe : la propriété *kerberosChannelBinding* de *authenticationFeatureTogglePolicy*. Trois valeurs, sensibles à la casse : *"enabled"*, *"disabled"* et *"notConfigured"*. Cette dernière n'équivaut pas à *"disabled"* : elle retire le réglage du tenant et le comportement par défaut du service s'applique, qui peut exiger l'application. La stratégie ne fait que contrôler l'application, elle ne crée pas les jetons de liaison de canal.
+
+Pour l'activer, via la requête *Microsoft Graph* suivante, qui renvoie 204 :
+```http
+PATCH https://graph.microsoft.com/beta/policies/authenticationFeatureTogglePolicy
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+  "kerberosChannelBinding": "enabled"
+}
+```
+
+<br/>
+
+Les permissions sont *Policy.Read.AuthFeatureToggle* en lecture et *Policy.ReadWrite.AuthFeatureToggle* en écriture, avec consentement administrateur. La modification demande le rôle *Authentication Policy Administrator* ou *Global Administrator*, et *Directory Readers* ne suffit pas. La propagation est asynchrone, sans délai garanti : un 204, ou une relecture à *"enabled"*, ne prouve pas que les services d'authentification l'ont appliquée. Pour revenir en arrière, un *PATCH* avec la valeur notée au préalable suffit, mais cela ne règle pas l'incompatibilité sous-jacente.
+
+*MC1574657* donne un déploiement de la fin Novembre 2026, une stratégie disponible d'ici le 1er Décembre 2027 et une activation par défaut pour les tenants créés après cette date, alors que la documentation Learn décrit déjà la stratégie. Pour les tenants existants, le comportement par défaut n'est pas documenté. Un mode rapport journaliserait les connexions bloquées sous application, mais Learn ne décrit aucun réglage de ce type : il ne faut pas le compter comme disponible. Aucune licence n'est mentionnée.
+
+<Notice type="info">En attendant de pouvoir appliquer, l'accès conditionnel avec authentification multifacteur sert de mesure intermédiaire. Il reste à vérifier les proxys et pare-feux qui inspectent le TLS, et à tester navigateurs, systèmes, VPN et emplacements.</Notice>
+
+---
+
+##### Conclusion
+Le risque ne se trouve pas dans l'activation elle-même, mais dans ce qu'on ne voit pas : un échec ressemble à une simple invite de connexion, et un PRT peut masquer le problème sur les appareils Windows. Avant d'appliquer, il vaut mieux repérer les chemins avec inspection TLS et les utilisateurs de Firefox dans les journaux de connexion, noter la valeur actuelle de *kerberosChannelBinding*, puis appliquer et surveiller. Sur un tenant existant, lire la valeur en place plutôt que supposer le comportement par défaut.
+
+---
+
+##### Sources
+[Microsoft Learn - Activer la liaison de canal pour la connexion Kerberos](https://learn.microsoft.com/fr-ca/entra/identity/authentication/kerberos-channel-binding)
+
+[Microsoft Learn - Résoudre les problèmes d’authentification SSSO Microsoft Entra](https://learn.microsoft.com/fr-ca/entra/identity/hybrid/connect/tshoot-connect-sso)
+
+[Microsoft Learn - Démarrage rapide : Authentification unique fluide Microsoft Entra](https://learn.microsoft.com/fr-ca/entra/identity/hybrid/connect/how-to-connect-sso-quick-start)
+
+---
+
+
+Avez-vous apprécié cet article ? Vous avez des questions, commentaires ou suggestions, n'hésitez pas à m'envoyer un message depuis le formulaire de contact.
+
+N'oubliez pas de nous suivre et de partager cet article.

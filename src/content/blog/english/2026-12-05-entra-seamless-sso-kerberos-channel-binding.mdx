@@ -1,0 +1,89 @@
+---
+title: "Entra Seamless SSO hardened with Kerberos channel binding"
+meta_title: ""
+description: ""
+date: 2026-12-05T10:00:00-05:00
+image: "/images/blog/entra/entra_seamless_sso_kerberos_channel_binding_thumbnail.png"
+categories: ["Entra ID"]
+author: "Maxime Hiez"
+tags: ["Security", "Hybrid", "Microsoft Graph"]
+draft: false
+---
+---
+
+##### Introduction
+*Microsoft Entra Seamless SSO* silently signs in users on domain-joined devices through *Kerberos*, a sign-in path that rarely gets a second look. It now gets Kerberos channel binding, which ties the Kerberos exchange to the TLS connection to block credential relay attacks. The change is announced in the *Message Center* under *MC1574657* (published December 1, 2026, type *New feature*, no roadmap ID). Control goes through a *Microsoft Graph* API in */beta*, and a tenant that does nothing doesn't necessarily get the behavior it thinks it does.
+
+---
+
+##### What channel binding does
+The channel binding token is derived from the TLS server certificate (the *tls-server-end-point* model), not from a unique TLS session. It only applies to the Seamless SSO Kerberos flow, also known as *Desktop SSO*. Primary refresh token (*PRT*) authentication isn't affected.
+
+Only the sign-in path to Entra is concerned, not channel binding on your own application servers or domain controllers. No change to *AZUREADSSOACC* and no Kerberos key rollover is needed to enforce it. Seamless SSO is supported in Azure global, Azure Government and Azure China (21Vianet).
+
+---
+
+##### What can break
+Four situations make validation fail :
+- TLS inspection or a proxy that replaces the certificate
+- A client that sends no channel binding token
+- An invalid or mismatched token
+- Client settings that remove Extended Protection for Authentication
+
+<br/>
+
+On the browser side, *Edge* and *Chrome* provide the required information. *Firefox* currently doesn't : it loses Seamless SSO under strict enforcement, but can still sign in another way. Kerberos support doesn't guarantee channel binding support, and the browser configuration in the quickstart guide isn't a compatibility matrix.
+
+A failure isn't a lockout. The Kerberos request is rejected, the user falls back to cloud authentication and types their credentials. A successful sign-in therefore proves nothing, and on a Windows device, the sign-in may come from the PRT rather than from Seamless SSO.
+
+---
+
+##### How to check
+In the *Microsoft Entra Admin Center*, go to *Monitoring & health* > *Sign-in logs* > *Authentication details*, then *Basic info* > *Incoming token type*. The value *"Primary refresh token"* indicates a PRT, so not a Seamless SSO test. Through Graph, the *authenticationProtocol* property of the *signIn* resource is *"seamlessSso"* for Seamless SSO, and *"prtGrant"*, *"prtBrokerBased"* or *"prtNonBrokerBased"* for PRT flows. The request needs the *Prefer: include-unknown-enum-members* header, and reading the logs requires at least the *Reports Reader* role.
+
+The *dsregcmd /status* command (*SSO State*, *AzureAdPrt : YES*) confirms that a PRT exists on the device, not that a specific sign-in used it.
+
+---
+
+##### What the administrator controls
+The setting is a tenant-wide Graph policy, with no per-user or per-group targeting : the *kerberosChannelBinding* property of *authenticationFeatureTogglePolicy*. It takes three case-sensitive values : *"enabled"*, *"disabled"* and *"notConfigured"*. The last one isn't the same as *"disabled"* : it removes the setting from the tenant and the service default applies, which may require enforcement. The policy only controls enforcement, it doesn't create channel binding tokens.
+
+To enable it, use the following *Microsoft Graph* request, which returns 204 :
+```http
+PATCH https://graph.microsoft.com/beta/policies/authenticationFeatureTogglePolicy
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+  "kerberosChannelBinding": "enabled"
+}
+```
+
+<br/>
+
+The permissions are *Policy.Read.AuthFeatureToggle* for reading and *Policy.ReadWrite.AuthFeatureToggle* for writing, with admin consent. Making the change requires the *Authentication Policy Administrator* or *Global Administrator* role, and *Directory Readers* isn't enough. Propagation is asynchronous, with no guaranteed delay : a 204, or a read-back of *"enabled"*, doesn't prove that the authentication services have applied it. To roll back, a *PATCH* with the value you noted beforehand is enough, but it doesn't fix the underlying incompatibility.
+
+*MC1574657* gives a rollout in late November 2026, a policy available by December 1, 2027 and enabled by default for tenants created after that date, while the Learn documentation already describes the policy. For existing tenants, the default behavior isn't documented. A report-only mode would log the sign-ins blocked under enforcement, but Learn describes no such setting : don't count on it being available. No license is mentioned.
+
+<Notice type="info">Until you can enforce it, Conditional Access with multifactor authentication works as an interim measure. You still need to check the proxies and firewalls that inspect TLS, and test browsers, operating systems, VPNs and locations.</Notice>
+
+---
+
+##### Conclusion
+The risk isn't in enabling the setting itself, but in what you can't see : a failure looks like an ordinary sign-in prompt, and a PRT can hide the problem on Windows devices. Before enforcing, it's best to spot the TLS inspection paths and the Firefox users in the sign-in logs, note the current value of *kerberosChannelBinding*, then enforce and monitor. On an existing tenant, read the value in place rather than assuming the default behavior.
+
+---
+
+##### Sources
+[Microsoft Learn - Enable channel binding for Kerberos sign-in](https://learn.microsoft.com/en-us/entra/identity/authentication/kerberos-channel-binding)
+
+[Microsoft Learn - Troubleshoot Microsoft Entra seamless single sign-on](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/tshoot-connect-sso)
+
+[Microsoft Learn - Quickstart : Microsoft Entra seamless single sign-on](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/how-to-connect-sso-quick-start)
+
+---
+
+
+Did you enjoy this post ? If you have any questions, comments or suggestions, please feel free to send me a message from the contact form.
+
+Don't forget to follow us and share this post.

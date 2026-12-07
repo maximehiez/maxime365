@@ -1,0 +1,81 @@
+---
+title: "Mistral Multimodal Embed, an open embedding model"
+meta_title: ""
+description: ""
+date: 2026-12-03T10:00:00-05:00
+image: "/images/blog/ai/ai_mistral_multimodal_embed_thumbnail.png"
+categories: ["Mistral AI"]
+author: "Maxime Hiez"
+tags: ["AI", "Multimodal"]
+draft: false
+---
+---
+
+##### Introduction
+Searching for an image with a sentence, finding a video clip from a photo, comparing texts written in several languages : all of these searches rely on embeddings, vectors that represent content. *Mistral AI* announced *Mistral Multimodal Embed*, nicknamed *Clipstral* by Mistral, on November 30, 2026. The model places images, videos and multilingual text in a single embedding space. Its weights and inference code are released under the *Apache 2.0* license.
+
+---
+
+##### One space for image, video and text
+Clipstral is a contrastive dual encoder : an image, a video clip or a piece of text each produces a 1024-dimension vector that can be compared with the other two content types. A text query can therefore retrieve an image or a video, and the other way around.
+
+The model has 1.24 billion parameters in total, split across three components :
+- <u>Vision</u> : 409 million parameters
+- <u>Video</u> : 50 million parameters
+- <u>Text</u> : 783 million parameters
+
+<br/>
+On the input side, images are processed at their original resolution and format, tested from 224 to 1036 pixels. Videos are 16-frame clips, and text has no fixed length limit, with a multilingual tokenizer of about 131 000 entries.
+
+![image](/images/blog/ai/ai_mistral_multimodal_embed_001.png)
+
+---
+
+##### Performance
+The results are Mistral's own, obtained with a unified protocol : 14 open-weight encoders compared across 37 benchmarks, with each model evaluated at its best tested resolution.
+
+Here are the benchmarks for which values are given one by one for each model ; a dash means a missing value :
+
+|                              | Mistral Multimodal Embed | PE-Core-G | MetaCLIP 2-bigG | Qwen3-VL-Embedding-2B | EmbeddingGemma 2 | TIPSv2-L |
+| :--------------------------: | :----------------------: | :-------: | :-------------: | :-------------------: | :--------------: | :------: |
+| Image classification (top-1) | 79.2                     | 81.6      | 79.1            | -                     | -                | -        |
+| Long-context retrieval (R@1) | 71.2                     | 64.5      | -               | 69.8                  | 69.7             | -        |
+| XM3600, 36 languages (R@1)   | 59.7                     | 14.8      | 56.6            | 55.0                  | 53.7             | 5.2      |
+| XM3600, English (R@1)        | 57.8                     | 56.3      | 51.1            | 59.1                  | 58.5             | 60.1     |
+
+In image classification, *PE-Core-G* (2.42 billion parameters) does better with 81.6%, while *PE-Core-L* (78.8%) and *SigLIP2-g* (78.4%) come right behind. The model therefore does not lead on this test. It stands out more on long-context retrieval and on *XM3600* across all 36 languages. In English alone, *TIPSv2-L* (60.1), *Qwen3-VL-Embedding-2B* (59.1) and *EmbeddingGemma 2* (58.5) are ahead of its 57.8.
+
+Mistral also publishes averages for image retrieval (80.2 R@1, against models of up to 4 billion parameters), video retrieval (64.0 R@1) and video classification (57.0 top-1). In video classification, *Qwen3-VL-Embedding* (2B and 8B) does better, and in retrieval the 8B version also comes out ahead, according to Mistral.
+
+<Notice type="note">The benchmarks are Mistral's, run with its own protocol : they need to be confirmed on your own data.</Notice>
+
+---
+
+##### Deployment and license
+The weights and inference code are available on *Hugging Face* under the Apache 2.0 license, and the model runs on a single *NVIDIA H100* or *H200* GPU. It can be deployed on-premises or in a virtual private cloud (VPC), and Mistral says it already fine-tunes Clipstral with *Mistral Forge* for domain-specific retrieval and classification, on request.
+
+---
+
+##### Pricing and availability
+The weights are published on Hugging Face. The announcement gives no pricing and mentions no hosted API, rate limits or quotas.
+
+<Notice type="note">The announcement gives no pricing and no hosted API : the weights on Hugging Face are, for now, the only access route mentioned.</Notice>
+
+---
+
+##### Conclusion
+Clipstral is aimed at teams building search over images, videos and multilingual text who want to keep the model on their own GPUs. Its strengths : multilingual image and video retrieval with long text, the Apache 2.0 license and running on a single GPU. On image classification, video classification and English retrieval, however, competitors lead. Before adopting the model, it is best to test it on your own data, since the published figures are Mistral's.
+
+---
+
+##### Sources
+[Mistral AI - Mistral Multimodal Embed](https://mistral.ai/news/mistral-multimodal-embed)
+
+[Try Le Chat from Mistral AI](https://chat.mistral.ai/chat)
+
+---
+
+
+Did you enjoy this post ? If you have any questions, comments or suggestions, please feel free to send me a message from the contact form.
+
+Don't forget to follow us and share this post.
