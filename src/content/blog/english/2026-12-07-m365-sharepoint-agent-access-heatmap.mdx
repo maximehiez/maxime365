@@ -1,0 +1,94 @@
+---
+title: "Agent Access Heatmap and blocked actions report in preview"
+meta_title: ""
+description: ""
+date: 2026-12-07T10:00:00-05:00
+image: "/images/blog/m365/m365_sharepoint_agent_access_heatmap_thumbnail.png"
+categories: ["Microsoft 365"]
+author: "Maxime Hiez"
+tags: ["SharePoint", "Agent", "Governance", "Licenses"]
+draft: false
+---
+---
+
+##### Introduction
+When agents read and edit the content of a tenant, the question is no longer only who accesses your sites, but which agents do, and what gets blocked along the way. Two Message Center entries published on December 2, 2026 answer each of these questions in *SharePoint* : *MC1577171* for the *Agent Access Heatmap*, in preview with general availability planned for December 2026, and *MC1577145* for a blocked actions report extended to several security policies, which enters preview in December 2026. No price is given.
+
+---
+
+##### Agent Access Heatmap : which agents touch which sites
+The heatmap offers a content-centric view. It shows which *SharePoint* sites, *OneDrive* accounts and *Teams*-connected sites agents have accessed, which business group owns that content, how sensitive it is, and whether agents only read or also create and edit. It covers declarative agents, *Agent 365* agents, and Microsoft and third-party agents registered in *Microsoft Entra ID*.
+
+The rows are the agent platforms (*Copilot* declarative agents, *Copilot Studio* agents, agents in *SharePoint*, custom engine agents, third-party agents). The columns are business groups or sensitivity labels, and each cell counts the resources accessed : the darker it is, the more there are.
+
+It is found in the *SharePoint* admin center, under *Agent governance* > *Agent access heatmap*, and can also be opened from the *Agent 365* experience. The existing *Agent insights* report under *Reports* remains available.
+
+Three limits are worth knowing :
+- It is not real-time tracking
+- End-user identities are not displayed
+- It does not replace audit log analysis
+
+---
+
+##### Getting started and available actions
+Data collection must be turned on, and it is not retroactive : activity from before it was enabled does not appear. The first report is generated after 24 hours, up to 48 hours for a large tenant.
+
+For a complete view, you need sensitivity labels applied to sites (container labels, not file labels) and business groups from catalog management, drawn from the site owner's department attribute in *Entra*. A site whose owner has no department cannot be assigned to a group. Without labels or groups, activity is grouped by site template.
+
+Reports cover the last 1, 7, 14 or 28 days, based on the *Microsoft 365* unified audit log. A new report for each period is generated once every 24 hours and replaces the previous one.
+
+From the report, two actions are possible : *Restrict content discovery*, which changes no permissions, and *Restrict site access*, which limits access to chosen groups. The policy status only refreshes with the next report.
+
+A *Microsoft Agent 365* or *Microsoft 365 E7* license is required, along with the *SharePoint* administrator or AI administrator role.
+
+---
+
+##### Access blocked by security policies
+According to the Message Center, the *Actions Blocked by Policy* report goes beyond *Restricted Access Control* and extends to several policies. It shows the blocked *SharePoint* and *OneDrive* actions, the sites and users affected, and the policy responsible. It is for observation only : no policy is changed. The policies covered besides *Restricted Access Control* are not named by the Message Center.
+
+<Notice type="note">The admin center path, the limits and the *Policy* column rely on the Message Center alone : no Learn page describes the multi-policy version yet. Validate them in the admin center before relying on them.</Notice>
+
+In PowerShell, the *Start-SPORestrictedAccessForSitesInsights* cmdlet accepts the *-ActionsBlockedByPolicy* parameter, and *-PolicyName* limits the report to a single policy ; *Get-SPORestrictedAccessForSitesInsights* reads the results back. According to the Message Center, the report can also be run in the *SharePoint* admin center, under *Reports* > *Content policy analytics*, with a detailed CSV download. Existing scripts must handle the new *Policy* column.
+
+The announced limits :
+- A new report every 24 hours
+- The last 28 days, with no custom period
+- In the admin center, only the latest completed report is visible ; earlier ones are retrieved by report ID in PowerShell
+- The policy filter only exists in PowerShell
+
+A *SharePoint Advanced Management* license is required, included at no extra cost with a Copilot license.
+
+---
+
+##### Dates and licenses
+|                      | Status              | Dates                                                                                                      | License                          |
+| :------------------: | :-----------------: | :--------------------------------------------------------------------------------------------------------: | :------------------------------: |
+| Agent Access Heatmap | Preview, GA planned | Preview mid-November to mid-December 2026, GA early to late December 2026 (GCC, GCC High and DoD included) | *Agent 365* or *E7*              |
+| Blocked actions      | Entering preview    | Preview early December 2026 to mid-January 2027, GA mid-January to mid-February 2027                       | *SharePoint Advanced Management* |
+
+---
+
+##### Conclusion
+The heatmap is useful before rolling out Copilot or agents : it shows which sites agents already touch, and the report's two actions let you react without leaving the screen. Since collection is not retroactive, it is better to turn it on now and set up sensitivity labels and departments, otherwise the view stays thin. The blocked actions report is worth testing as soon as it reaches preview, but its details need confirming in the Message Center, and scripts should be checked for the *Policy* column.
+
+---
+
+##### Sources
+[Microsoft Learn - Agent access heatmap overview (preview)](https://learn.microsoft.com/en-us/sharepoint/agent-access-heatmap-overview)
+
+[Microsoft Learn - Generate a report and explore the agent access heatmap (preview)](https://learn.microsoft.com/en-us/sharepoint/agent-governance-generate-agent-access-report)
+
+[Microsoft Learn - View agent activity in the agent governance overview](https://learn.microsoft.com/en-us/sharepoint/agent-governance-overview)
+
+[Microsoft Learn - Prerequisites for SharePoint Advanced Management](https://learn.microsoft.com/en-us/sharepoint/sharepoint-advanced-management-prerequisites)
+
+[Microsoft Learn - Restrict SharePoint site access with Microsoft 365 groups and Microsoft Entra security groups](https://learn.microsoft.com/en-us/sharepoint/restricted-access-control)
+
+[Microsoft Learn - Start-SPORestrictedAccessForSitesInsights](https://learn.microsoft.com/en-us/powershell/module/microsoft.online.sharepoint.powershell/start-sporestrictedaccessforsitesinsights?view=sharepoint-ps)
+
+---
+
+
+Did you enjoy this post ? If you have any questions, comments or suggestions, please feel free to send me a message from the contact form.
+
+Don't forget to follow us and share this post.

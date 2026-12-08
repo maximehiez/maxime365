@@ -1,0 +1,94 @@
+---
+title: "Agent Access Heatmap et rapport d'accès refusés en préversion"
+meta_title: ""
+description: ""
+date: 2026-12-07T10:00:00-05:00
+image: "/images/blog/m365/m365_sharepoint_agent_access_heatmap_thumbnail.png"
+categories: ["Microsoft 365"]
+author: "Maxime Hiez"
+tags: ["SharePoint", "Agent", "Gouvernance", "Licences"]
+draft: false
+---
+---
+
+##### Introduction
+Quand des agents lisent et modifient le contenu d'un tenant, la question n'est plus seulement de savoir qui accède aux sites, mais quels agents y accèdent, et ce qui est bloqué au passage. Deux entrées du Message Center publiées le 2 Décembre 2026 répondent à chacune de ces questions dans *SharePoint* : *MC1577171* pour l'*Agent Access Heatmap*, en préversion avec une disponibilité générale prévue en Décembre 2026, et *MC1577145* pour un rapport d'accès refusés étendu à plusieurs politiques de sécurité, qui entre en préversion en Décembre 2026. Aucun prix n'est indiqué.
+
+---
+
+##### Agent Access Heatmap : quels agents touchent quels sites
+La carte thermique offre une vue centrée sur le contenu. Elle montre à quels sites *SharePoint*, comptes *OneDrive* et sites connectés à *Teams* les agents ont accédé, quel groupe d'affaires possède ce contenu, quelle en est la sensibilité, et si les agents se limitent à la lecture ou créent et modifient aussi. Elle couvre les agents déclaratifs, les agents *Agent 365* et les agents Microsoft et tiers inscrits dans *Microsoft Entra ID*.
+
+Les lignes sont les plateformes d'agents (agents déclaratifs *Copilot*, agents *Copilot Studio*, agents dans *SharePoint*, agents à moteur personnalisé, agents tiers). Les colonnes sont les groupes d'affaires ou les étiquettes de sensibilité, et chaque cellule compte les ressources consultées : plus elle est foncée, plus il y en a.
+
+Elle se trouve dans le centre d'administration *SharePoint*, sous *Agent governance* > *Agent access heatmap*, et s'ouvre aussi depuis l'expérience *Agent 365*. Le rapport *Agent insights* existant sous *Reports* reste disponible.
+
+Trois limites sont à connaître :
+- Ce n'est pas du suivi en temps réel
+- Les identités des utilisateurs finaux ne sont pas affichées
+- Elle ne remplace pas l'analyse du journal d'audit
+
+---
+
+##### Mise en route et actions possibles
+La collecte de données doit être activée, et elle n'est pas rétroactive : l'activité d'avant l'activation n'apparaît pas. Le premier rapport se génère après 24 heures, jusqu'à 48 heures pour un grand tenant.
+
+Pour une vue complète, il faut des étiquettes de sensibilité appliquées aux sites (étiquettes de conteneur, pas de fichier) et des groupes d'affaires issus de la gestion du catalogue, tirés de l'attribut de département du propriétaire du site dans *Entra*. Un site dont le propriétaire n'a pas de département ne peut pas être rattaché à un groupe. Sans étiquettes ni groupes, l'activité est regroupée par modèle de site.
+
+Les rapports couvrent les 1, 7, 14 ou 28 derniers jours, à partir du journal d'audit unifié de *Microsoft 365*. Un nouveau rapport par période se génère une fois toutes les 24 heures et remplace le précédent.
+
+Depuis le rapport, deux actions sont possibles : *Restrict content discovery*, qui ne modifie aucune permission, et *Restrict site access*, qui limite l'accès à des groupes choisis. Le statut de la politique ne se rafraîchit qu'au rapport suivant.
+
+Une licence *Microsoft Agent 365* ou *Microsoft 365 E7* est requise, avec le rôle d'administrateur *SharePoint* ou d'administrateur de l'IA.
+
+---
+
+##### Accès refusés par les politiques de sécurité
+Selon le Message Center, le rapport *Actions Blocked by Policy* dépasse le cadre de *Restricted Access Control* et s'étend à plusieurs politiques. Il présente les actions *SharePoint* et *OneDrive* refusées, les sites et les utilisateurs touchés, et la politique responsable. Il sert uniquement à observer : aucune politique n'est modifiée. Les politiques couvertes en dehors de *Restricted Access Control* ne sont pas nommées par le Message Center.
+
+<Notice type="note">Le chemin dans le centre d'administration, les limites et la colonne *Policy* reposent sur le Message Center seul : aucune page Learn ne décrit encore la version multipolitique. À valider dans le centre d'administration avant de s'y fier.</Notice>
+
+En PowerShell, l'applet de commande *Start-SPORestrictedAccessForSitesInsights* accepte le paramètre *-ActionsBlockedByPolicy*, et *-PolicyName* limite le rapport à une seule politique ; *Get-SPORestrictedAccessForSitesInsights* relit les résultats. Selon le Message Center, le rapport se lance aussi dans le centre d'administration *SharePoint*, sous *Reports* > *Content policy analytics*, avec un téléchargement CSV détaillé. Les scripts existants doivent gérer la nouvelle colonne *Policy*.
+
+Les limites annoncées :
+- Un nouveau rapport toutes les 24 heures
+- Les 28 derniers jours, sans période personnalisée
+- Dans le centre d'administration, seul le dernier rapport terminé est visible, les précédents s'obtiennent par identifiant de rapport en PowerShell
+- Le filtre par politique n'existe qu'en PowerShell
+
+Une licence *SharePoint Advanced Management* est requise, incluse sans frais supplémentaires avec une licence Copilot.
+
+---
+
+##### Dates et licences
+|                      | Statut                | Dates                                                                                                 | Licence                          |
+| :------------------: | :-------------------: | :---------------------------------------------------------------------------------------------------: | :------------------------------: |
+| Agent Access Heatmap | Préversion, GA prévue | Préversion mi-Novembre à mi-Décembre 2026, GA début à fin Décembre 2026 (GCC, GCC High et DoD inclus) | *Agent 365* ou *E7*              |
+| Accès refusés        | Entrée en préversion  | Préversion début Décembre 2026 à mi-Janvier 2027, GA mi-Janvier à mi-Février 2027                     | *SharePoint Advanced Management* |
+
+---
+
+##### Conclusion
+La carte thermique est utile avant un déploiement de Copilot ou d'agents : elle montre quels sites les agents touchent déjà, et les deux actions du rapport permettent de réagir sans quitter l'écran. Comme la collecte n'est pas rétroactive, mieux vaut l'activer maintenant et poser les étiquettes de sensibilité et les départements, sans quoi la vue reste pauvre. Le rapport d'accès refusés se teste dès son arrivée en préversion, mais ses détails sont à confirmer dans le Message Center, et les scripts sont à vérifier pour la colonne *Policy*.
+
+---
+
+##### Sources
+[Microsoft Learn - Vue d’ensemble de la carte thermique de l’accès de l’agent (préversion)](https://learn.microsoft.com/fr-ca/sharepoint/agent-access-heatmap-overview)
+
+[Microsoft Learn - Générer un rapport et explorer la carte thermique de l’accès des agents (préversion)](https://learn.microsoft.com/fr-ca/sharepoint/agent-governance-generate-agent-access-report)
+
+[Microsoft Learn - Afficher l’activité des agents dans la vue d’ensemble de la gouvernance des agents](https://learn.microsoft.com/fr-ca/sharepoint/agent-governance-overview)
+
+[Microsoft Learn - Conditions préalables pour la gestion avancée de SharePoint](https://learn.microsoft.com/fr-ca/sharepoint/sharepoint-advanced-management-prerequisites)
+
+[Microsoft Learn - Limiter l’accès au site SharePoint avec des groupes Microsoft 365 et des groupes de sécurité Microsoft Entra](https://learn.microsoft.com/fr-ca/sharepoint/restricted-access-control)
+
+[Microsoft Learn - Start-SPORestrictedAccessForSitesInsights](https://learn.microsoft.com/fr-ca/powershell/module/microsoft.online.sharepoint.powershell/start-sporestrictedaccessforsitesinsights?view=sharepoint-ps)
+
+---
+
+
+Avez-vous apprécié cet article ? Vous avez des questions, commentaires ou suggestions, n'hésitez pas à m'envoyer un message depuis le formulaire de contact.
+
+N'oubliez pas de nous suivre et de partager cet article.

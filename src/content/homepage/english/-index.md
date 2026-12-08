@@ -11,6 +11,10 @@ banner:
   # Certifications
   cert_title: "My certifications"
   certifications:
+    - logo: "/images/certifications/microsoft-sc401.png"
+      manufacturer: "Microsoft"
+      skill: " - SC-401"
+      description: "Information Security Administrator Associate"
     - logo: "/images/certifications/cisco-webex-contact-center.png"
       manufacturer: "Cisco"
       skill: " - Webex Contact Center"
