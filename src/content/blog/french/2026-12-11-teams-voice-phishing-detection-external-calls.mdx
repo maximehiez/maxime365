@@ -1,0 +1,81 @@
+---
+title: "Détection du vishing dans Teams en développement"
+meta_title: ""
+description: ""
+date: 2026-12-11T10:00:00-05:00
+image: "/images/blog/teams/teams_voice_phishing_detection_external_calls_thumbnail.png"
+categories: ["Teams"]
+author: "Maxime Hiez"
+tags: ["Téléphonie", "Sécurité", "Vishing", "IA"]
+draft: false
+---
+---
+
+##### Introduction
+Le *vishing* repose sur un appel qui paraît légitime : un faux support technique ou un faux fournisseur qui pousse l'utilisateur à agir vite. *Microsoft Teams* prépare une alerte pour ce cas précis. Annoncée dans *MC1584670* le 8 Décembre 2026 (élément de roadmap *580443*), la détection d'hameçonnage vocal pour les appels externes est à venir : un déploiement *Targeted Release* de la mi-Décembre à la fin Décembre 2026, puis la disponibilité générale de début à mi-Février 2027, pour le cloud mondial uniquement. Depuis mon article précédent, deux choses ont changé : les dates sont connues, et la valeur par défaut du paramètre n'est plus celle que j'indiquais en Août.
+
+Voir l'article sur la détection du vishing et des médias synthétiques dans Teams [ICI](https://maxime.hiez.ca/blog/2026-08-26-teams-vishing-synthetic-media-detection).
+
+---
+
+##### Ce que voit l'utilisateur
+La détection concerne les appels *Teams* VoIP individuels entrants provenant de l'extérieur de l'organisation. L'IA examine la transcription de l'appel dès son début, à la recherche de signes d'ingénierie sociale. En cas de tentative suspectée, le destinataire reçoit une bannière, une alerte audio, ou les deux.
+
+L'avertissement est purement informatif : il ne met pas fin à l'appel et ne le restreint pas. Le destinataire décide ensuite de la suite à donner.
+
+---
+
+##### Ce que l'administrateur contrôle
+Le réglage est le paramètre *VoicePhishingDetection* de la politique d'appels Teams, disponible dans *Set-CsTeamsCallingPolicy* et *New-CsTeamsCallingPolicy*. Il accepte quatre valeurs :
+- <u>BannerAndAudio</u> : Alerte visuelle et alerte vocale
+- <u>Banner</u> : Alerte visuelle uniquement
+- <u>Audio</u> : Alerte vocale uniquement
+- <u>None</u> : Aucune alerte
+
+Pour activer la détection avec la bannière seule, utilisez la commande PowerShell suivante :
+```powershell
+Set-CsTeamsCallingPolicy -Identity Global -VoicePhishingDetection Banner
+```
+
+<Notice type="note">La documentation de la fonctionnalité précise encore, sur la page de l'applet de commande, qu'elle n'est pas entièrement déployée et que le réglage reste sans effet. Positionner la valeur dès maintenant ne déclenche donc aucune détection.</Notice>
+
+---
+
+##### La valeur par défaut a changé
+Mon article d'Août indiquait *BannerAndAudio* comme valeur par défaut, donc une détection active sans action de l'administrateur. Ce n'est plus ce que disent les sources. La page Microsoft Learn de l'applet de commande indique aujourd'hui *None* comme valeur par défaut, et l'annonce *MC1584670* précise que la détection est désactivée par défaut : un administrateur doit l'activer, faute de quoi ces appels ne sont pas évalués.
+
+L'annonce mentionne aussi que, du 9 au 13 Novembre 2026, les journaux d'audit peuvent afficher le paramètre passant de *BannerAndAudio* à *None*. Microsoft juge ce changement attendu et ne demande aucune action. Les sources ne disent pas s'il s'agit d'une modification de la valeur par défaut ou de la correction d'une documentation antérieure. Le résultat est le même : l'affirmation de l'article d'Août, selon laquelle aucune action n'est nécessaire parce que la détection est active par défaut, ne tient plus.
+
+Les faits de l'annonce sont ici des paraphrases : le texte original du centre de messages n'est consultable que dans le centre d'administration, et ce que je rapporte provient de sa copie publique.
+
+---
+
+##### Ce qu'il faut savoir avant d'activer
+Microsoft recommande de prévenir les utilisateurs qu'ils pourront voir ces avertissements et de leur expliquer quoi faire. Les plateformes listées sont *Android*, *Desktop*, *iOS* et *Mac*. Aucune exigence de licence n'est mentionnée, ce qui ne prouve pas qu'il n'y en a pas.
+
+Plusieurs points ne sont pas documentés : les appelants du réseau téléphonique commuté (*RTC*, *PSTN*), les appels de groupe, la conservation éventuelle de la transcription analysée, un avis de confidentialité pour les utilisateurs et un journal de détection côté administrateur. Il n'y a rien à affirmer sur ces sujets à ce stade.
+
+Il faut aussi la distinguer de deux fonctionnalités voisines :
+- <u>SpamFilteringEnabledType</u> : Étiquette *Spam Likely* sur les appels PSTN entrants, selon l'appelant et non selon le contenu de la conversation
+- <u>Signaler un appel</u> : Signalement par l'utilisateur, qui exige *Defender for Office 365 Plan 2* ou *Defender XDR*
+
+---
+
+##### Conclusion
+La fonctionnalité n'est pas encore déployée et sa valeur par défaut est désactivée : rien ne change tant que personne ne l'active. Un pilote avec la valeur *Banner*, sur un groupe restreint, permet de juger le taux de faux positifs sans interrompre la conversation par une alerte vocale. Reste à préparer le message aux utilisateurs et, surtout, à attendre la documentation de la disponibilité générale pour savoir ce que devient la transcription analysée, un point à clarifier avant tout déploiement large.
+
+---
+
+##### Sources
+[Microsoft Learn - Set-CsTeamsCallingPolicy](https://learn.microsoft.com/fr-ca/powershell/module/microsoftteams/set-csteamscallingpolicy?view=teams-ps)
+
+[Microsoft Learn - Signaler les appels Teams suspects](https://learn.microsoft.com/fr-ca/microsoftteams/end-user-reporting-teams-calling)
+
+[Microsoft 365 Roadmap - ID 580443](https://www.microsoft.com/fr-ca/microsoft-365/roadmap?id=580443)
+
+---
+
+
+Avez-vous apprécié cet article ? Vous avez des questions, commentaires ou suggestions, n'hésitez pas à m'envoyer un message depuis le formulaire de contact.
+
+N'oubliez pas de nous suivre et de partager cet article.

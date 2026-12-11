@@ -1,0 +1,81 @@
+---
+title: "Vishing detection in Teams in development"
+meta_title: ""
+description: ""
+date: 2026-12-11T10:00:00-05:00
+image: "/images/blog/teams/teams_voice_phishing_detection_external_calls_thumbnail.png"
+categories: ["Teams"]
+author: "Maxime Hiez"
+tags: ["Telephony", "Security", "Vishing", "AI"]
+draft: false
+---
+---
+
+##### Introduction
+*Vishing* relies on a call that looks legitimate : a fake tech support agent or a fake vendor who pushes the user to act fast. *Microsoft Teams* is preparing an alert for exactly this case. Announced in *MC1584670* on December 8, 2026 (roadmap item *580443*), voice phishing detection for external calls is coming : a *Targeted Release* rollout from mid-December to late December 2026, then general availability from early to mid-February 2027, for the worldwide cloud only. Two things have changed since my previous article : the dates are now known, and the default value of the setting is no longer the one I gave in August.
+
+Check the article on vishing and synthetic media detection in Teams [HERE](https://maxime.hiez.ca/en/blog/2026-08-26-teams-vishing-synthetic-media-detection).
+
+---
+
+##### What the user sees
+Detection applies to incoming one-to-one *Teams* VoIP calls from outside the organization. AI analyzes the call transcript from the start of the call, looking for signs of social engineering. When an attempt is suspected, the recipient gets a banner, an audio alert, or both.
+
+The warning is purely informational : it does not end the call and does not restrict it. The recipient then decides what to do.
+
+---
+
+##### What the admin controls
+The setting is the *VoicePhishingDetection* parameter of the Teams calling policy, available in *Set-CsTeamsCallingPolicy* and *New-CsTeamsCallingPolicy*. It accepts four values :
+- <u>BannerAndAudio</u> : Visual alert and voice alert
+- <u>Banner</u> : Visual alert only
+- <u>Audio</u> : Voice alert only
+- <u>None</u> : No alert
+
+To turn on detection with the banner only, use the following PowerShell command :
+```powershell
+Set-CsTeamsCallingPolicy -Identity Global -VoicePhishingDetection Banner
+```
+
+<Notice type="note">The feature documentation still states, on the cmdlet page, that it is not fully rolled out and that the setting has no effect. Setting the value now therefore does not trigger any detection.</Notice>
+
+---
+
+##### The default value has changed
+My August article gave *BannerAndAudio* as the default value, meaning detection would be on without any admin action. That is no longer what the sources say. The Microsoft Learn page for the cmdlet now lists *None* as the default value, and announcement *MC1584670* states that detection is off by default : an admin must turn it on, otherwise these calls are not evaluated.
+
+The announcement also mentions that, from November 9 to 13, 2026, audit logs may show the setting changing from *BannerAndAudio* to *None*. Microsoft considers this change expected and asks for no action. The sources do not say whether this is a change of the default value or the correction of earlier documentation. The result is the same : the August article's claim that no action is needed because detection is on by default no longer holds.
+
+The facts from the announcement are paraphrased here : the original message center text is only available in the admin center, and what I report comes from its public copy.
+
+---
+
+##### What to know before turning it on
+Microsoft recommends telling users that they may see these warnings and explaining what to do. The listed platforms are *Android*, *Desktop*, *iOS* and *Mac*. No license requirement is mentioned, which does not prove there is none.
+
+Several points are not documented : callers from the public switched telephone network (*PSTN*), group calls, whether the analyzed transcript is kept, a privacy notice for users and an admin-side detection log. There is nothing to state on these topics at this stage.
+
+Don't confuse it with two neighboring features :
+- <u>SpamFilteringEnabledType</u> : *Spam Likely* label on incoming PSTN calls, based on the caller and not on the content of the conversation
+- <u>Report a call</u> : User reporting, which requires *Defender for Office 365 Plan 2* or *Defender XDR*
+
+---
+
+##### Conclusion
+The feature is not rolled out yet and its default value is off : nothing changes until someone turns it on. A pilot with the *Banner* value, on a small group, lets you judge the false positive rate without interrupting the conversation with a voice alert. What remains is to prepare the message to users and, above all, to wait for the general availability documentation to learn what happens to the analyzed transcript, a point to clarify before any broad deployment.
+
+---
+
+##### Sources
+[Microsoft Learn - Set-CsTeamsCallingPolicy](https://learn.microsoft.com/en-us/powershell/module/microsoftteams/set-csteamscallingpolicy?view=teams-ps)
+
+[Microsoft Learn - End user reporting for Teams Calling (Preview)](https://learn.microsoft.com/en-us/microsoftteams/end-user-reporting-teams-calling)
+
+[Microsoft 365 Roadmap - ID 580443](https://www.microsoft.com/en-us/microsoft-365/roadmap?id=580443)
+
+---
+
+
+Did you enjoy this post ? If you have any questions, comments or suggestions, please feel free to send me a message from the contact form.
+
+Don't forget to follow us and share this post.
