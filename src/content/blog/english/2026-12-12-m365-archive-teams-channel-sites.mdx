@@ -1,0 +1,91 @@
+---
+title: "Archiving Teams channel sites with Microsoft 365 Archive"
+meta_title: ""
+description: ""
+date: 2026-12-12T10:00:00-05:00
+image: "/images/blog/m365/m365_archive_teams_channel_sites_thumbnail.png"
+categories: ["Microsoft 365"]
+author: "Maxime Hiez"
+tags: ["SharePoint", "Teams", "Channel", "Pay-As-You-Go"]
+draft: false
+---
+---
+
+##### Introduction
+Shared and private *Teams* channels each have their own *SharePoint* site, which keeps counting against the tenant quota long after the channel has stopped being used. Until now, *Microsoft 365 Archive* could not handle them. Message Center *MC1584665*, published on December 8, 2026, announces that this is now possible, with automatic archiving of the linked channel. The worldwide Public Preview started in late November 2026 and is due to end in mid-December 2026, general availability is planned from late January to mid-February 2027, and no roadmap ID is mentioned.
+
+---
+
+##### What changes for channel sites
+Before this message, in the *SharePoint Admin Center*, a team site with associated channel sites could not be archived. With *PowerShell* or *Graph*, only the main site and its standard channels could be, while private and shared channel sites stayed active, because they were built on unsupported site templates.
+
+With *MC1584665*, admins can archive these channel sites, then reactivate them. The content is cheaper to keep while remaining discoverable and protected. *eDiscovery* and retention labels continue to apply to an archived site, and the message does not note any particular compliance consideration.
+
+Archiving does not delete anything : storage is reclassified from active to archived, and active usage drops by the same amount.
+
+<Notice type="warning">The *Microsoft Learn* pages on *Microsoft 365 Archive* ("manage" and "overview") still describe the old behavior for channel sites, which are not archivable there, and the "FAQ" says that archiving a team does not archive the corresponding site, the two being independent. They are not up to date, as the Message Center is more recent.</Notice>
+
+---
+
+##### Who can archive, and in what order
+The operation is done only with *PowerShell*, using the *Set-SPOSiteArchiveState* cmdlet, which accepts the values *Archived* and *Active* for its *-ArchiveState* parameter. Team sites with shared or private channels cannot be archived from the *SharePoint Admin Center*. The message mentions no dedicated switch and does not say whether the feature is on by default or has to be turned on. In any case, it requires *Microsoft 365 Archive* to be enabled.
+
+Archiving the *Teams* channel depends on the role of the person running it :
+- <u>Global Administrator</u> : The linked channel is archived or reactivated along with the site
+- <u>Teams Administrator and SharePoint Administrator</u> : Holding both roles has the same effect
+- <u>SharePoint Administrator alone</u> : The site is archived, but the channel stays active in *Teams*
+
+That last case creates a mismatch between the site and its channel, which is worth planning for with support. The cmdlet also requires at least the *SharePoint Online* administrator role, and being a site collection administrator.
+
+Order matters. When archiving, channel sites go before the team site. When reactivating, it is the other way around : the team site first, then its channel sites.
+
+<br/>
+
+The message does not say what happens to access to the messages of an archived channel, or how it behaves when the team itself is archived. These points remain to be tested.
+
+---
+
+##### What users see, and reactivation
+Opening an archived channel site, or the channel's files tab, shows a message saying the content is archived. It stays inaccessible until an administrator reactivates it.
+
+Reactivation is instant within 7 days of archiving (*RecentlyArchived* state), then takes up to 24 hours. It costs nothing : *SharePoint* reactivation fees were removed on March 31, 2025 (pricing page). The cmdlet page still mentions a billed reactivation after 7 days, which is out of date. For channel sites, these timings rely on the Message Center alone : *Learn* only gives the 7-day rule at the site level.
+
+---
+
+##### Cost and storage savings
+*Microsoft 365 Archive* must be enabled with a *Pay-As-You-Go* billing subscription. Without it, new archive actions are blocked. It is only billed when the tenant's active and archived storage exceeds the *SharePoint* capacity included in the licenses.
+
+|                                                 | Price              |
+| :---------------------------------------------: | :----------------: |
+| Archived storage                                | 0.05$ / GB / month |
+| Additional *SharePoint* storage (pay-as-you-go) | 0.20$ / GB / month |
+| Archived storage (education, pooled quota)      | 0.02$ / GB / month |
+
+An archived GB therefore costs four times less than a GB of additional *SharePoint* storage (0.05$ versus 0.20$), worked out from these prices. There is no saving as long as the tenant stays under its quota, since archiving does not reduce total usage, it reclassifies it.
+
+---
+
+##### Conclusion
+For tenants piling up dormant shared and private channels, this change fills a real gap : the most forgotten storage becomes archivable, at a quarter of the price of additional storage. It remains limited to *PowerShell*, with roles and an order to respect, and is not yet documented on *Learn*. It is best to prepare *Pay-As-You-Go*, review who holds the required roles, then test on a low-criticality channel during the Public Preview.
+
+---
+
+##### Sources
+[Microsoft Learn - Manage Microsoft 365 Archive](https://learn.microsoft.com/en-us/microsoft-365/archive/archive-manage?view=o365-worldwide)
+
+[Microsoft Learn - Overview of Microsoft 365 Archive](https://learn.microsoft.com/en-us/microsoft-365/archive/archive-overview?view=o365-worldwide)
+
+[Microsoft Learn - Pricing model for Microsoft 365 Archive](https://learn.microsoft.com/en-us/microsoft-365/archive/archive-pricing?view=o365-worldwide)
+
+[Microsoft Learn - Pay-as-you-go pricing for document processing for Microsoft 365](https://learn.microsoft.com/en-us/microsoft-365/documentprocessing/syntex-pay-as-you-go-services?view=o365-worldwide#storage-services)
+
+[Microsoft Learn - Set-SPOSiteArchiveState](https://learn.microsoft.com/en-us/powershell/module/microsoft.online.sharepoint.powershell/set-spositearchivestate?view=sharepoint-ps)
+
+[Microsoft Learn - Frequently asked questions about Microsoft 365 Archive](https://learn.microsoft.com/en-us/microsoft-365/archive/archive-faq?view=o365-worldwide)
+
+---
+
+
+Did you enjoy this post ? If you have any questions, comments or suggestions, please feel free to send me a message from the contact form.
+
+Don't forget to follow us and share this post.
