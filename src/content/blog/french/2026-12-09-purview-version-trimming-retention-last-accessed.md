@@ -12,7 +12,7 @@ draft: false
 ---
 
 ##### Introduction
-Sur *SharePoint* et *OneDrive*, la rétention protège les fichiers, mais elle fait aussi grossir le stockage : tout ce qui est retenu, versions comprises, reste en place jusqu'à la fin de la période. Deux annonces du *Message Center* touchent à ce problème dans la gestion du cycle de vie des données (*Data Lifecycle Management*) de *Microsoft Purview*. *MC1574655* permet de réduire les versions que la rétention oblige à conserver, et *MC999442* ajoute une rétention fondée sur le dernier accès au fichier. Les deux sont au statut « en développement » sur la feuille de route : la Preview est attendue en Janvier 2027, la disponibilité générale entre Février et Avril 2027.
+Sur *SharePoint* et *OneDrive*, la rétention protège les fichiers, mais elle fait aussi grossir le stockage : tout ce qui est retenu, versions comprises, reste en place jusqu'à la fin de la période. Deux annonces du *Message Center* touchent à ce problème dans la gestion du cycle de vie des données (*Data Lifecycle Management*) de *Microsoft Purview*. *MC1574655* permet de réduire les versions que la rétention oblige à conserver, et *MC999442* ajoute une rétention fondée sur le dernier accès au fichier. Les deux sont au statut "en développement" sur la feuille de route : la Preview est attendue en Janvier 2027, la disponibilité générale entre Février et Avril 2027.
 
 ---
 

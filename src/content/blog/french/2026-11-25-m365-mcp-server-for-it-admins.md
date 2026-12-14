@@ -33,7 +33,7 @@ Le billet annonce la connexion aux données d'Entra, de *Microsoft Purview* et d
 
 Les outils de lecture sont *microsoft_graph_suggest_queries*, *microsoft_graph_get* et *microsoft_graph_list_properties*. Learn ajoute *microsoft_graph_post*, *_put*, *_patch* et *_delete*, ainsi que *request_access* pour une assignation de paquet d'accès, l'activation d'un rôle *PIM* ou l'octroi d'une permission.
 
-La documentation donne comme exemples *« Quels utilisateurs ne se sont pas connectés le mois dernier ? »*, *« MFA est-il activé pour tous les administrateurs ? »* ou, en écriture, *« Créer un compte pour un nouvel employé et l'ajouter au groupe Sales »*.
+La documentation donne comme exemples *"Quels utilisateurs ne se sont pas connectés le mois dernier ?"*, *"MFA est-il activé pour tous les administrateurs ?"* ou, en écriture, *"Créer un compte pour un nouvel employé et l'ajouter au groupe Sales"*.
 
 ---
 

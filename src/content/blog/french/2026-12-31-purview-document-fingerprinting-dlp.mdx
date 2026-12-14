@@ -1,0 +1,110 @@
+---
+title: "Microsoft Purview : Protégez vos formulaires internes avec le Document Fingerprinting"
+meta_title: ""
+description: ""
+date: 2026-12-31T10:00:00-05:00
+image: "/images/blog/purview/purview_document_fingerprinting_dlp_thumbnail.png"
+categories: ["Purview"]
+author: "Maxime Hiez"
+tags: ["DLP", "SIT", "Sécurité"]
+draft: false
+---
+---
+
+##### Introduction
+Dans toute organisation, certains documents circulent sous une forme quasi-identique : formulaires RH, contrats types, appels d'offres, formulaires de conformité HIPAA. Ces gabarits sont reconnaissables par leur structure, pas par leur contenu. Or, les types d'informations sensibles (*SIT*) classiques de *Microsoft Purview* reposent sur des expressions régulières et des mots-clés, ce qui les rend peu adaptés à la détection de formulaires dont le contenu varie à chaque remplissage. Le *Document Fingerprinting* comble exactement ce manque : il permet de créer un *SIT* à partir de la structure d'un gabarit vierge, sans jamais stocker le document original.
+
+---
+
+##### Comment fonctionne le Document Fingerprinting ?
+Lorsqu'un gabarit est soumis au moteur de *Document Fingerprinting*, *Microsoft Purview* extrait le texte du document et calcule une empreinte de hachage (hash Unicode XML) basée sur le patron de mots présents, indépendamment du contenu rempli. Le document original n'est jamais conservé : seul le hash est stocké, et il est techniquement impossible d'en reconstruire le fichier source.
+
+La correspondance est configurable selon trois niveaux de confiance :
+- <u>Low confidence</u> : Seuil bas, entre 30% et le palier Medium. Réduit les faux négatifs, mais augmente les faux positifs. Inclut également les correspondances Medium et High.
+- <u>Medium confidence</u> : Seuil intermédiaire, recommandé pour la plupart des déploiements.
+- <u>High confidence</u> : Seuil élevé, proche de 100%. Idéal lorsque la structure du formulaire est très stable.
+
+Le mode *Exact* (100%) est disponible, mais déconseillé lorsque les documents sont susceptibles de subir des conversions de format (PDF généré depuis DOCX, ajout d'en-têtes d'impression), car ces transformations peuvent empêcher la détection.
+
+![image](/images/blog/purview/purview_document_fingerprinting_dlp_001.png)
+
+---
+
+##### Quand utiliser le Document Fingerprinting
+*Microsoft Purview* propose plusieurs technologies de classification. Le choix dépend du type de données à protéger :
+
+|                      | SITs classiques                               | EDM                                              | Document Fingerprinting              |
+| :------------------: | :-------------------------------------------: | :----------------------------------------------: | :----------------------------------: |
+| Type de données      | Données standardisées (numéros de carte, NAS) | Source de données connue (IDs clients, employés) | Formulaires et gabarits structurés   |
+| Faux positifs        | Variables                                     | Quasi-nuls                                       | Configurables (Low à High)           |
+| Déploiement          | Rapide                                        | Complexe (ingestion de données)                  | Rapide (upload du gabarit)           |
+| Cas d'usage typiques | PII, données financières                      | Listes internes, fichiers clients                | Contrats, RFP, formulaires RH, HIPAA |
+
+Le *Document Fingerprinting* est le choix naturel lorsque la structure du document est cohérente dans l'organisation mais que le contenu varie à chaque instance.
+
+---
+
+##### Surfaces supportées et licences
+Le *Document Fingerprinting* s'intègre aux surfaces *DLP* et à l'étiquetage automatique *MIP* suivantes :
+- <u>Exchange, SharePoint, OneDrive</u> : Disponibles pour le DLP et l'auto-labeling MIP
+- <u>Microsoft Teams</u> : Disponible pour le DLP uniquement
+- <u>Devices (Endpoint DLP)</u> : Disponible pour le DLP, nécessite l'activation de *Advanced classification scanning and protection* dans les paramètres *Endpoint DLP*
+
+Concernant les licences :
+- <u>E3</u> : Le DLP Exchange, SharePoint et OneDrive est inclus, mais avec une restriction critique
+- <u>E5 ou Microsoft Purview Suite</u> : Requis pour créer ou modifier des empreintes, et pour Endpoint DLP
+
+<Notice type="warning">Depuis Avril 2023, les tenants disposant uniquement d'une licence E3 ne peuvent plus créer ni modifier de nouvelles empreintes de documents. Les empreintes créées avant cette date continuent de fonctionner, mais aucune nouvelle empreinte ne peut être ajoutée. Une licence E5 ou Microsoft Purview Suite est requise pour toute nouvelle configuration.</Notice>
+
+---
+
+##### Configuration dans le portail Microsoft Purview
+La création d'un *SIT* basé sur une empreinte de document se réalise entièrement depuis le portail *Microsoft Purview*, sans PowerShell.
+
+Les étapes sont les suivantes :
+- <u>Étape 1</u> : Dans le portail *Microsoft Purview*, accéder à *Solutions* > *Information Protection* > *Classifiers* > *Sensitive info types*
+- <u>Étape 2</u> : Cliquer sur *+ Create Fingerprint based SIT*, saisir un nom et une description
+- <u>Étape 3</u> : Uploader le fichier gabarit vierge (entre 256 et 204 800 caractères de texte extractible), ajuster le niveau de confiance si nécessaire
+- <u>Étape 4</u> : Valider et cliquer sur *Create* ; le SIT est immédiatement disponible pour les règles DLP et les politiques d'auto-labeling
+
+![image](/images/blog/purview/purview_document_fingerprinting_dlp_002.png)
+
+---
+
+##### Limitations et conseils opérationnels
+Avant de déployer en production, il est utile de connaître les contraintes techniques :
+- <u>Taille maximale</u> : Les fichiers supérieurs à 4MB ne sont pas analysés
+- <u>Fichiers protégés</u> : Les documents verrouillés par mot de passe échappent à la détection
+- <u>Documents image-only</u> : Les fichiers sans texte extractible (scans non-OCR) ne sont pas détectés
+- <u>Contenu partiel</u> : Un document ne contenant pas l'ensemble du texte du gabarit peut ne pas être reconnu selon le niveau de confiance configuré
+- <u>Texte embarqué</u> : Le texte présent dans des documents incorporés (objets OLE) n'est pas pris en compte lors de la création de l'empreinte
+- <u>Limite par tenant</u> : Environ 100 empreintes maximum, correspondant à un rule pack de 300 KB
+
+Sur le choix du niveau de confiance, préférer *High* plutôt qu'*Exact* dès que les documents sont susceptibles d'être convertis entre formats. Le mode *Exact* est approprié uniquement pour des formulaires dont la structure est garantie identique à chaque utilisation.
+
+<Notice type="info">Pour les nouveaux déploiements, commencer avec le niveau *Medium* et surveiller les faux positifs pendant deux semaines avant d'ajuster est une approche prudente. Le mode *Low confidence* convient aux environnements où manquer une correspondance est plus coûteux que gérer des alertes supplémentaires.</Notice>
+
+---
+
+##### Conclusion
+Le *Document Fingerprinting* dans *Microsoft Purview* répond à un besoin concret : protéger les formulaires et gabarits internes dont la structure est stable mais dont le contenu varie. En calculant une empreinte du patron de mots d'un gabarit vierge, il permet de créer des *SIT* précis sans développement complexe, directement intégrables dans les politiques *DLP* couvrant *Exchange*, *SharePoint*, *OneDrive*, *Teams* et les postes de travail via l'*Endpoint DLP*. La restriction de licence introduite en Avril 2023 est le principal point de vigilance pour les tenants E3 : toute nouvelle empreinte nécessite désormais une licence E5 ou *Microsoft Purview Suite*.
+
+---
+
+##### Sources
+[Microsoft Learn - Empreinte numérique de document](https://learn.microsoft.com/fr-ca/purview/sit-document-fingerprinting)
+
+[Microsoft Learn - Réduire les faux positifs : étape 4](https://learn.microsoft.com/fr-ca/purview/deploymentmodels/depmod-reduce-false-positives-step4)
+
+[Microsoft Learn - Comparaison des technologies de classification](https://learn.microsoft.com/fr-ca/purview/deploymentmodels/depmod-reduce-false-positives)
+
+[Microsoft Learn - Endpoint DLP](https://learn.microsoft.com/fr-ca/purview/endpoint-dlp-learn-about)
+
+[anoopcnair.com - Document Fingerprinting SITs](https://www.anoopcnair.com/microsoft-purview-document-fingerprinting-sits)
+
+---
+
+
+Avez-vous apprécié cet article ? Vous avez des questions, commentaires ou suggestions, n’hésitez pas à m'envoyer un message depuis le formulaire de contact.
+
+N'oubliez pas de nous suivre et de partager cet article.
