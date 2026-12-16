@@ -1,0 +1,71 @@
+---
+title: "Control external email sending by Copilot Cowork"
+meta_title: ""
+description: ""
+date: 2026-12-14T10:00:00-05:00
+image: "/images/blog/m365/m365_copilot_restrict_external_email_sharing_thumbnail.png"
+categories: ["Microsoft 365"]
+author: "Maxime Hiez"
+tags: ["Copilot Cowork", "Governance", "Security"]
+draft: false
+---
+---
+
+##### Introduction
+*Copilot Cowork* can send, reply to and forward emails, both internally and externally. The *External email in Microsoft Copilot* setting lets the admin control how *Copilot Cowork* sends external email : a single tenant-level setting that requires approval or forces emails to be saved as drafts. It is announced in Message Center entry *MC1583195*, published on December 7, 2026 : a *Frontier* rollout in early December 2026, then general availability from mid-December to late December 2026.
+
+---
+
+##### The three options of the setting
+The setting is in the *Microsoft 365 Admin Center*, under *Copilot* > *Settings* > *View all* > *External email in Microsoft Copilot*. It offers three options :
+- *<u>Send external email without user approval</u>* : Default option, applied until something is changed
+- *<u>Require user approval before sending external email</u>* : Every external send must be approved, including each run of a scheduled task. If the user doesn't respond, the email is saved as a draft and the run is marked as needing attention
+- *<u>Save external email as drafts</u>* : *Cowork* sends no external email, it puts it in the *Outlook* Drafts folder and notifies the user
+
+The name of the default option is misleading. It adds no admin-side approval, but the user already confirms the send in *Cowork*, and scheduled or event-triggered tasks reuse the approvals given when they were created, which lets recurring emails go out on their own. Keeping the default therefore amounts to the current behavior.
+
+The Message Center uses different labels : *Allow*, *Require approval* and *Restrict*, under the name *Allow Copilot to send external emails on behalf of the user*. These are the same three levels, and the Learn documentation, published with this setting, uses the labels above.
+
+---
+
+##### Domain exceptions and the definition of "external"
+With the *Save external email as drafts* option only, two domain lists allow exceptions : a send-without-approval list and an approval-required list. Each list accepts up to 200 domains, a domain can appear in only one list, and *\*.contoso.com* covers subdomains.
+
+External means any domain that is not among the accepted domains of *Exchange Online*. The setting applies to send, reply, reply all and forward. When a message has several external recipients, the most restrictive outcome applies to the whole message, and *Copilot* removes no recipient.
+
+---
+
+##### What the admin needs to know
+- <u>Scope</u> : The whole tenant, with no targeting by user or group, and only for *Copilot Cowork*
+- <u>Roles</u> : *AI Administrator* or *Global Administrator* to change it, *AI Reader* or *Global Reader* to read it
+- <u>License</u> : The setting only appears if the tenant has *Microsoft 365 Copilot* licenses
+- <u>Exchange first</u> : It can only add restrictions, never allow a send that *Exchange Online* or *Outlook* policies block
+- <u>Audit</u> : *Cowork* activity appears in the unified audit log
+
+This setting should not be confused with the *Purview* DLP policy that excludes emails received from external senders from processing. It covers emails read by *Copilot*, not those it sends, it is in preview, and its blocking of external emails is not yet supported for *Cowork*.
+
+---
+
+##### Status and rollout
+The rollout goes through *Frontier* in early December 2026, then worldwide general availability from mid-December to late December 2026. No pricing is stated.
+
+<Notice type="note">These dates come from entry *MC1583195* as reproduced by a Message Center mirror ; the original entry in the admin center could not be consulted. Confirm them in the Message Center before communicating them. The content of the setting, for its part, is based on the Learn documentation.</Notice>
+
+---
+
+##### Conclusion
+Keeping the default changes nothing today, but organizations that open *Cowork* to recurring tasks should pick a level before general availability : *Save external email as drafts* is the most restrictive, and reserving the send-without-approval list for truly trusted domains keeps a good balance. The one regret : the lack of group targeting, which forces the same level on the whole tenant.
+
+---
+
+##### Sources
+[Microsoft Learn - Manage sending external email from Microsoft Copilot](https://learn.microsoft.com/en-us/copilot/manage/copilot-external-email)
+
+[Microsoft Learn - Microsoft Purview DLP for Microsoft 365 Copilot and Cowork](https://learn.microsoft.com/en-us/purview/dlp-microsoft365-copilot-location-learn-about)
+
+---
+
+
+Did you enjoy this post ? If you have any questions, comments or suggestions, please feel free to send me a message from the contact form.
+
+Don't forget to follow us and share this post.
