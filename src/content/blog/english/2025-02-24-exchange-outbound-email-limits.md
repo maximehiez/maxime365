@@ -63,7 +63,7 @@ The deployment of the new TERRL limits will be done in 4 phases :
 ---
 
 ##### Impact on users
-According to service telemetry data, the majority of Exchange Online customers will not be impacted by these new limits. A new report, titled *Tenant Outbound External Recipients*, will be available in the Exchange admin center (EAC) by the end of February 2025. This report will allow administrators to see their tenant limit.
+According to service telemetry data, the majority of Exchange Online customers will not be impacted by these new limits. A new report, titled *Tenant Outbound External Recipients*, will be available in the *Exchange Admin Center* by the end of February 2025. This report will allow administrators to see their tenant limit.
 
 ![image](/images/blog/exchange/exchange_outbound_email_limits_002.png)
 

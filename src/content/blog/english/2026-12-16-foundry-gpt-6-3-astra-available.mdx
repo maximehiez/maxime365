@@ -1,0 +1,91 @@
+---
+title: "GPT-6.3 Astra available in Microsoft Foundry"
+meta_title: ""
+description: ""
+date: 2026-12-16T10:00:00-05:00
+image: "/images/blog/foundry/foundry_gpt_6_3_astra_available_thumbnail.png"
+categories: ["Foundry"]
+author: "Maxime Hiez"
+tags: ["AI", "GPT", "Astra"]
+draft: false
+---
+---
+
+##### Introduction
+*GPT-6.3 Astra* can be deployed in *Microsoft Foundry* under the ID *gpt-6.3-astra*, in version *2026-12-11*, in *Global Standard* and *Data Zone Standard*. No access request is needed. The model does not appear in *Copilot Cowork* or *Copilot Studio*, though, where *GPT-6.2 Astra* remains the Astra model, and the *Azure OpenAI* pricing page has no line for this model yet.
+
+Check the GPT-6.3 Astra article [HERE](https://maxime.hiez.ca/en/blog/2026-12-15-ai-openai-introducing-gpt-6-3-astra).
+
+---
+
+##### Deployment and regions
+The Foundry catalog lists *gpt-6.3-astra* with a *NEW* label, with no *Preview* or general availability mention : only version *2026-12-11* is given, the same date as the *OpenAI* launch. The context window is 1 050 000 tokens, of which 922 000 are input and 128 000 are output.
+
+Global Standard covers the 10 regions in the Americas (including *canadacentral*, *canadaeast* and *eastus2*), 11 of 12 European regions (all but *northeurope*), all 5 in Asia-Pacific, *southafricanorth* and *uaenorth*. Data Zone Standard covers the United States, 9 of 10 European regions (all but *northeurope*) and Asia-Pacific, but neither the Middle East nor Africa. *eastus2* is new compared with GPT-6.2 Astra. Regional *Standard*, *Provisioned*, *Batch* and *Flex processing* are not listed for this model.
+
+<Notice type="info">The data zones are the United States, Europe and Asia-Pacific : there is no Canadian data zone. *Canada Central* and *Canada East* appear in Global Standard only, where processing can take place in any Azure region where the model is deployed. A tenant whose rule is to keep processing in Canada therefore has no documented option (based on the region tables).</Notice>
+
+---
+
+##### Billing and quotas
+The model has no price line yet on the Azure OpenAI pricing page. The OpenAI API rates (8$ / 1M input tokens, 40$ / 1M output tokens) are OpenAI's, not Azure prices.
+
+Quotas depend on the subscription tier, in requests (RPM) and tokens (TPM) per minute, as with GPT-6.2 Astra :
+
+| Tier | Global Standard (RPM / TPM) | Data Zone Standard (RPM / TPM) |
+| :--: | :-------------------------: | :----------------------------: |
+| 1    | 250 / 250 000               | 100 / 100 000                  |
+| 2    | 1 000 / 1 000 000           | 333 / 333 000                  |
+| 3    | 2 500 / 2 500 000           | 1 100 / 1 100 000              |
+| 4    | 7 000 / 7 000 000           | 2 333 / 2 333 000              |
+| 5    | 10 000 / 10 000 000         | 3 333 / 3 333 000              |
+| 6    | 15 000 / 15 000 000         | 5 000 / 5 000 000              |
+
+---
+
+##### Calling the model
+Foundry accepts text and images as input and returns text. Audio and video are not accepted at launch, even though the model supports audio.
+
+On the *Chat Completions* API, *gpt-6.3-astra* fails as soon as a function is provided, whatever the value of *reasoning_effort*, including when it is absent. Tools and parallel calls go through the *Responses* API only. The value *none* is not supported ; *low*, *medium*, *high*, *xhigh* and *max* are.
+
+Persistent reasoning, which is experimental, lets the model work on a task for up to 24 hours. It requires the Responses API, *reasoning.experimental.persistent.deadline* set to *"24h"*, the *clock* tool and no *reasoning.effort*. It can increase token consumption, and therefore cost.
+
+<Notice type="note">For video, the Responses API extracts the audio track and samples frames before sending them to the model. Nothing says whether this processing is available in Foundry at launch : better not to count on video.</Notice>
+
+---
+
+##### Copilot Cowork and Copilot Studio
+GPT 6.3 Astra is not yet in the model list of either Copilot Cowork or Copilot Studio. GPT-6.2 Astra remains the Astra model there ; in Cowork, it is provided by OpenAI as a subprocessor. The documentation does not announce when it will arrive.
+
+If the model appears, the current controls apply : the *Microsoft 365 Admin Center* for Cowork, and the OpenAI subprocessor setting (on by default) followed by per-environment authorization in the *Power Platform Admin Center* for Copilot Studio.
+
+---
+
+##### Conclusion
+Deploying in Foundry is possible without an access request, but the model is not a drop-in replacement : any application that calls tools through Chat Completions must move to the Responses API before switching deployments. With no Azure price line and no Canadian option outside Global Standard, it is best to test *gpt-6.3-astra* outside production, check the tier and the region, then wait for the pricing page.
+
+---
+
+##### Sources
+[Microsoft Learn - Foundry models sold directly by Azure](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure#gpt-63)
+
+[Microsoft Learn - Region availability](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability)
+
+[Microsoft Learn - Azure OpenAI reasoning models](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/reasoning)
+
+[Microsoft Learn - Quotas and limits](https://learn.microsoft.com/en-us/azure/foundry/openai/quotas-limits)
+
+[Microsoft Learn - Choose a model for Copilot Cowork](https://learn.microsoft.com/en-us/copilot/cowork/cowork-models)
+
+[Microsoft Learn - Model availability in Copilot Studio](https://learn.microsoft.com/en-us/microsoft-copilot-studio/agents-experience/authoring-agent-model-availability)
+
+[Azure - Azure OpenAI pricing](https://azure.microsoft.com/en-us/pricing/details/azure-openai)
+
+[OpenAI - Introducing GPT-6.3 Astra](https://openai.com/index/introducing-gpt-6-3-astra)
+
+---
+
+
+Did you enjoy this post ? If you have any questions, comments or suggestions, please feel free to send me a message from the contact form.
+
+Don't forget to follow us and share this post.
