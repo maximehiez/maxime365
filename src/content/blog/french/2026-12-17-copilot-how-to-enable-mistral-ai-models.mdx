@@ -1,0 +1,130 @@
+---
+title: "Comment activer les modèles Mistral AI dans Copilot"
+meta_title: ""
+description: ""
+date: 2026-12-17T10:00:00-05:00
+image: "/images/blog/copilot/tuto/copilot_how_to_enable_mistral_ai_models_thumbnail.png"
+categories: ["Copilot", "Tutoriel"]
+author: "Maxime Hiez"
+tags: ["IA", "Copilot Cowork", "Copilot Studio"]
+draft: false
+---
+---
+
+##### Introduction
+Le choix de modèle dans *Copilot* s'élargit : *Mistral Large 4*, un modèle à poids ouverts, est maintenant proposé dans *Copilot Cowork* depuis le 14 Décembre 2026, pour les organisations inscrites au *Frontier Program*, et dans *Copilot Studio* en disponibilité générale depuis le 7 Décembre 2026. Dans les deux cas, il est désactivé par défaut : c'est à l'administrateur de l'autoriser.
+
+Voir l'article sur le lancement de Mistral Large 4 [ICI](https://maxime.hiez.ca/blog/2026-10-08-ai-mistral-introducing-mistral-large-4).
+
+---
+
+##### Prérequis
+**<u>Licences nécessaires</u>**
+- *Microsoft 365 Copilot* assignée aux utilisateurs (Copilot Studio).
+- Une organisation inscrite au *Frontier Program*, la facturation à l'usage (*Copilot Credits*) configurée et une politique de dépenses qui inclut Cowork.
+
+**<u>Rôle d’administrateur</u>**
+- Un compte avec le rôle *Administrateur Global* ou *AI Administrator* pour accéder au Microsoft 365 Admin Center.
+- Pour Copilot Studio, un administrateur système *Power Platform* pour l'environnement.
+
+---
+
+##### Avant d'activer : le traitement des données
+*Mistral* agit comme processeur indépendant (*independent processor*), hébergé en dehors de Microsoft. Le DPA de Microsoft et ses engagements de résidence des données ne s'appliquent pas : ce sont les conditions de Mistral qui s'appliquent, et l'administrateur doit les accepter à l'étape 2.
+
+<Notice type="note">
+Cowork traite les invites et les réponses dans l'*EU Data Boundary* pour les modèles hébergés par Microsoft, OpenAI et Anthropic. Mistral n'est pas dans cette liste, et la page ne précise pas où Mistral traite les données.
+</Notice>
+
+---
+
+##### Étape 1 : Se connecter au Microsoft 365 Admin Center
+Connectez-vous au Microsoft 365 Admin Center en ouvrant votre navigateur web sur https://admin.cloud.microsoft.
+
+---
+
+##### Étape 2 : Activer Mistral AI comme modèle
+Dans le menu de gauche, cliquez sur *<u>Copilot</u>*, puis sur *<u>Settings</u>*, et sur *<u>View all</u>*.
+
+Cliquez sur *<u>AI providers operating as independent processors</u>*, puis sur *<u>Mistral AI</u>*, et sélectionnez à qui vous activez les modèles.
+
+![image](/images/blog/copilot/tuto/copilot_how_to_enable_mistral_ai_models_001.png)
+
+---
+
+##### Étape 3 : Copilot Cowork, activer l'accès au modèle
+Retournez dans *<u>Copilot</u>* > *<u>Settings</u>* > *<u>View all</u>*, puis cliquez sur *<u>Additional AI model choices (Frontier)</u>* et choisissez *<u>Mistral AI Large</u>*.
+
+Sous *<u>Choose who can use Mistral AI Large</u>*, sélectionnez *<u>All users</u>* ou des utilisateurs et groupes précis, puis cliquez sur *<u>Save</u>*.
+
+Ce paramètre ne donne pas accès à Cowork : l'accès vient de la politique de dépenses (*<u>Copilot</u>* > *<u>Cost Management</u>* > *<u>Configuration</u>*), qui doit sélectionner Cowork.
+
+Les utilisateurs choisissent ensuite *Mistral Large 4* dans la liste *<u>Model</u>* de la zone de conversation. Il n'est jamais inclus dans *Auto*.
+
+---
+
+##### Étape 4 : Copilot Studio, autoriser les modèles dans Power Platform
+L'étape 2 ne rend pas les modèles disponibles dans *Power Platform* : le paramètre peut mettre quelques heures à y apparaître.
+
+Dans le *Power Platform Admin Center*, pour un environnement, cliquez sur *<u>Manage</u>*, puis sur *<u>Environments</u>*, et sélectionnez l'environnement. Cliquez ensuite sur *<u>Settings</u>*, sur *<u>Product</u>*, puis sur *<u>Features</u>*, et activez le paramètre du fournisseur Mistral.
+
+Pour un groupe d'environnements (des environnements gérés), cliquez sur *<u>Manage</u>*, sur *<u>Environment groups</u>*, ouvrez le groupe, onglet *<u>Add rules</u>*, cochez la règle *<u>Power Platform Mistral AI</u>*, et ouvrez-la pour confirmer ses paramètres.
+
+Si le paramètre est visible mais impossible à sélectionner, vérifiez que le fournisseur est activé dans le Microsoft 365 Admin Center.
+
+---
+
+##### Étape 5 : Copilot Studio, choisir le modèle dans l'agent
+Les créateurs choisissent le modèle. Avec le harnais *Microsoft Copilot* : onglet *<u>Build</u>*, liste *<u>Model</u>*, puis *<u>Save</u>*. Avec le harnais standard : page *<u>Overview</u>* de l'agent, section *<u>Model</u>*, sous *<u>Mistral</u>*.
+
+---
+
+##### Valider le résultat
+Dans Cowork, un badge de modèle apparaît sur chaque réponse et indique quel modèle l'a produite. Dans Copilot Studio, *Mistral Large 4* doit apparaître dans la liste *<u>Model</u>* de l'agent et pouvoir être enregistré.
+
+---
+
+##### Limites à connaître
+- <u>Copilot Cowork</u> : Absent des clouds souverains (*GCC*, *GCC High*, *DoD*), où l'option n'apparaît pas.
+- <u>Copilot Studio</u> : *Mistral Medium 3.5* a été retiré le 30 Novembre 2026 et remplacé par *Mistral Large 4*, disponible depuis le 7 Décembre 2026.
+- <u>Agents existants</u> : Si l'accès est retiré, les agents qui utilisent le modèle passent à un autre modèle adapté, ou tombent en erreur s'il n'y en a pas.
+- <u>Autres surfaces de Copilot</u> : Mistral n'est documenté ni dans *Copilot Chat*, ni dans *Researcher*, ni dans le créateur d'agents (*agent builder*).
+- <u>Région d'hébergement</u> : Non documenté.
+
+---
+
+##### Retirer l'accès
+Sélectionnez *<u>No users</u>* dans les mêmes écrans (Cowork : *<u>Mistral AI Large</u>* ; Copilot Studio : *<u>Choose which users can access Mistral AI models</u>*), puis *<u>Save</u>*. Pour Copilot Studio, l'effet peut prendre plusieurs heures.
+
+---
+
+##### Conclusion
+Vous savez maintenant comment activer les modèles Mistral AI dans Copilot.
+
+---
+
+##### Sources
+[Microsoft Learn - Se connecter aux modèles IA Mistral (pour Copilot Studio)](https://learn.microsoft.com/fr-ca/copilot/implement/connect-mistral-ai-models)
+
+[Microsoft Learn - Utiliser le modèle Mistral AI Large dans Microsoft Online Services (Copilot Cowork)](https://learn.microsoft.com/fr-ca/copilot/implement/mistral-ai-large)
+
+[Microsoft Learn - Choisir un modèle pour Copilot Cowork](https://learn.microsoft.com/fr-ca/copilot/cowork/cowork-models)
+
+[Microsoft Learn - Disponibilité des modèles dans Copilot Studio (Microsoft Copilot)](https://learn.microsoft.com/fr-ca/microsoft-copilot-studio/agents-experience/authoring-agent-model-availability)
+
+[Microsoft Learn - Autoriser les modèles de langage externe pour les réponses génératives](https://learn.microsoft.com/fr-ca/power-platform/admin/allow-llm-generative-responses)
+
+[Microsoft Learn - Choisissez un modèle pour votre agent (Microsoft Copilot)](https://learn.microsoft.com/fr-ca/microsoft-copilot-studio/agents-experience/authoring-select-agent-model)
+
+[Microsoft Learn - Choisir un modèle externe comme modèle IA principal](https://learn.microsoft.com/fr-ca/microsoft-copilot-studio/authoring-select-external-response-model)
+
+[Microsoft Learn - Attribuer l'accès du fournisseur d'IA aux utilisateurs et aux groupes](https://learn.microsoft.com/fr-ca/copilot/implement/copilot-ai-provider-user-sec-group-access)
+
+[Microsoft Learn - Déterminer les contrôles d'accès pour Copilot Cowork](https://learn.microsoft.com/fr-ca/copilot/cowork/cowork-access)
+
+---
+
+
+Avez-vous apprécié cet article ? Vous avez des questions, commentaires ou suggestions, n'hésitez pas à m'envoyer un message depuis le formulaire de contact.
+
+N'oubliez pas de nous suivre et de partager cet article.

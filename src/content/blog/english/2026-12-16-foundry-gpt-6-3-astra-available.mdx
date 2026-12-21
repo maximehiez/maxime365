@@ -12,25 +12,36 @@ draft: false
 ---
 
 ##### Introduction
-*GPT-6.3 Astra* can be deployed in *Microsoft Foundry* under the ID *gpt-6.3-astra*, in version *2026-12-11*, in *Global Standard* and *Data Zone Standard*. No access request is needed. The model does not appear in *Copilot Cowork* or *Copilot Studio*, though, where *GPT-6.2 Astra* remains the Astra model, and the *Azure OpenAI* pricing page has no line for this model yet.
+*GPT-6.3 Astra* can be deployed in *Microsoft Foundry* under the ID *gpt-6.3-astra*, in version *2026-12-11* ; the *Microsoft Foundry* blog of December 15, 2026 announces it as generally available. No access request is needed. The model does not appear in *Copilot Cowork* or *Copilot Studio*, though, where *GPT-6.2 Astra* remains the Astra model.
 
 Check the GPT-6.3 Astra article [HERE](https://maxime.hiez.ca/en/blog/2026-12-15-ai-openai-introducing-gpt-6-3-astra).
 
 ---
 
 ##### Deployment and regions
-The Foundry catalog lists *gpt-6.3-astra* with a *NEW* label, with no *Preview* or general availability mention : only version *2026-12-11* is given, the same date as the *OpenAI* launch. The context window is 1 050 000 tokens, of which 922 000 are input and 128 000 are output.
+The Foundry catalog lists *gpt-6.3-astra* with a *NEW* label, with no *Preview* or general availability mention : only version *2026-12-11* is given, the same date as the *OpenAI* launch.
 
-Global Standard covers the 10 regions in the Americas (including *canadacentral*, *canadaeast* and *eastus2*), 11 of 12 European regions (all but *northeurope*), all 5 in Asia-Pacific, *southafricanorth* and *uaenorth*. Data Zone Standard covers the United States, 9 of 10 European regions (all but *northeurope*) and Asia-Pacific, but neither the Middle East nor Africa. *eastus2* is new compared with GPT-6.2 Astra. Regional *Standard*, *Provisioned*, *Batch* and *Flex processing* are not listed for this model.
+According to the blog, four deployment types exist : *Global Standard*, *Data Zone Standard* (United States, EU or APAC), *Global Provisioned Throughput* and *Data Zone (US) Provisioned Throughput*. The Learn region tables list only the first two.
 
-<Notice type="info">The data zones are the United States, Europe and Asia-Pacific : there is no Canadian data zone. *Canada Central* and *Canada East* appear in Global Standard only, where processing can take place in any Azure region where the model is deployed. A tenant whose rule is to keep processing in Canada therefore has no documented option (based on the region tables).</Notice>
+Global Standard covers the 10 regions in the Americas (including *canadacentral*, *canadaeast* and *eastus2*), 11 of 12 European regions (all but *northeurope*), all 5 in Asia-Pacific, *southafricanorth* and *uaenorth*. Data Zone Standard covers the United States, 9 of 10 European regions (all but *northeurope*) and Asia-Pacific, but neither the Middle East nor Africa.
+
+<Notice type="info">The data zones are the United States, Europe and Asia-Pacific : there is no Canadian data zone. *Canada Central* and *Canada East* appear in Global Standard only. A tenant whose rule is to keep processing in Canada therefore has no documented option.</Notice>
 
 ---
 
 ##### Billing and quotas
-The model has no price line yet on the Azure OpenAI pricing page. The OpenAI API rates (8$ / 1M input tokens, 40$ / 1M output tokens) are OpenAI's, not Azure prices.
+According to the *Microsoft Foundry* blog, the *Standard* prices are as follows, per million tokens. The Azure OpenAI pricing page has no line for this model yet, and the blog does not give the threshold between short and long context.
 
-Quotas depend on the subscription tier, in requests (RPM) and tokens (TPM) per minute, as with GPT-6.2 Astra :
+| Deployment         | Context | Input  | Cached input | Cache write (30 min) | Cache write (12 h) | Output |
+| :----------------: | :-----: | :----: | :----------: | :------------------: | :----------------: | :----: |
+| Global Standard    | Short   | 8$     | 0.40$        | 10$                  | 20$                | 40$    |
+| Global Standard    | Long    | 16$    | 0.80$        | 20$                  | 40$                | 60$    |
+| Data Zone Standard | Short   | 8.80$  | 0.44$        | 11$                  | 22$                | 44$    |
+| Data Zone Standard | Long    | 17.60$ | 0.88$        | 22$                  | 44$                | 66$    |
+
+For provisioned throughput, the blog gives 1$ per PTU per hour in Global and 1.10$ in Data Zone (US), with no minimum number of PTUs. Learn does not list this model in its provisioned throughput tables yet.
+
+Quotas depend on the subscription tier, in requests (RPM) and tokens (TPM) per minute :
 
 | Tier | Global Standard (RPM / TPM) | Data Zone Standard (RPM / TPM) |
 | :--: | :-------------------------: | :----------------------------: |
@@ -44,13 +55,11 @@ Quotas depend on the subscription tier, in requests (RPM) and tokens (TPM) per m
 ---
 
 ##### Calling the model
-Foundry accepts text and images as input and returns text. Audio and video are not accepted at launch, even though the model supports audio.
+Foundry accepts text and images as input and returns text. Audio and video are not accepted at launch ; the blog lists them among the upcoming features.
 
-On the *Chat Completions* API, *gpt-6.3-astra* fails as soon as a function is provided, whatever the value of *reasoning_effort*, including when it is absent. Tools and parallel calls go through the *Responses* API only. The value *none* is not supported ; *low*, *medium*, *high*, *xhigh* and *max* are.
+On the *Chat Completions* API, *gpt-6.3-astra* fails as soon as a function is provided, whatever the value of *reasoning_effort*, including when it is absent. Tools and parallel calls go through the *Responses* API only. The value *none* is not supported.
 
-Persistent reasoning, which is experimental, lets the model work on a task for up to 24 hours. It requires the Responses API, *reasoning.experimental.persistent.deadline* set to *"24h"*, the *clock* tool and no *reasoning.effort*. It can increase token consumption, and therefore cost.
-
-<Notice type="note">For video, the Responses API extracts the audio track and samples frames before sending them to the model. Nothing says whether this processing is available in Foundry at launch : better not to count on video.</Notice>
+Persistent reasoning, which is experimental according to Learn, lets the model work on a task for up to 24 hours with the Responses API ; the blog nonetheless lists it among the upcoming features. It can increase token consumption, and therefore cost.
 
 ---
 
@@ -62,11 +71,13 @@ If the model appears, the current controls apply : the *Microsoft 365 Admin Cent
 ---
 
 ##### Conclusion
-Deploying in Foundry is possible without an access request, but the model is not a drop-in replacement : any application that calls tools through Chat Completions must move to the Responses API before switching deployments. With no Azure price line and no Canadian option outside Global Standard, it is best to test *gpt-6.3-astra* outside production, check the tier and the region, then wait for the pricing page.
+Deploying in Foundry is possible without an access request, but the model is not a drop-in replacement : any application that calls tools through Chat Completions must move to the Responses API before switching deployments. With no Canadian option outside Global Standard and prices missing from the Azure pricing page, it is best to test *gpt-6.3-astra* outside production, check the tier and the region, then confirm the prices.
 
 ---
 
 ##### Sources
+[Microsoft - Techcommunity](https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/gpt-6-3-astra-is-broadly-available-in-microsoft-foundry/4582566)
+
 [Microsoft Learn - Foundry models sold directly by Azure](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure#gpt-63)
 
 [Microsoft Learn - Region availability](https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure-region-availability)
