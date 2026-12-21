@@ -64,7 +64,7 @@ With Mistral Code, the French startup confirms its ambition to offer a sovereign
 ##### Sources
 [Mistral AI - Mistral Code](https://mistral.ai/news/mistral-code)
 
-[Test Le Chat by Mistral AI](https://chat.mistral.ai/chat)
+[Try Le Chat from Mistral AI](https://chat.mistral.ai/chat)
 
 [Capgemini - Mistral AI parter](https://www.capgemini.com/news/press-releases/capgemini-partners-with-mistral-ai-to-spearhead-the-adoption-of-new-frontier-generative-ai-models/#)
 

@@ -74,7 +74,7 @@ This level of infrastructure rules out consumer GPU deployments or lightweight o
 ##### Sources
 [Mistral AI - Mistral Small 4](https://mistral.ai/news/mistral-small-4)
 
-[Test Le Chat by Mistral AI](https://chat.mistral.ai/chat)
+[Try Le Chat from Mistral AI](https://chat.mistral.ai/chat)
 
 [Hugging Face - mistralai/Mistral-Small-4-119B-2603](https://huggingface.co/mistralai/Mistral-Small-4-119B-2603)
 

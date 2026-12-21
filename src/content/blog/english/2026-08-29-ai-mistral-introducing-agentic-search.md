@@ -62,7 +62,7 @@ Agentic Search tackles the weak link of enterprise RAG deployments, the quality 
 ##### Sources
 [Mistral AI - Agentic Search](https://mistral.ai/news/agentic-search)
 
-[Test Le Chat by Mistral AI](https://chat.mistral.ai/chat)
+[Try Le Chat from Mistral AI](https://chat.mistral.ai/chat)
 
 ---
 

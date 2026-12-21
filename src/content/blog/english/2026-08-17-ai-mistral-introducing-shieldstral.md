@@ -58,7 +58,7 @@ Shieldstral answers a concrete need, filtering the inputs and the outputs of an 
 
 [Mistral AI - Regional inference, open models and new compute](https://mistral.ai/news/regional-inference-open-models-new-compute)
 
-[Test Le Chat by Mistral AI](https://chat.mistral.ai/chat)
+[Try Le Chat from Mistral AI](https://chat.mistral.ai/chat)
 
 ---
 

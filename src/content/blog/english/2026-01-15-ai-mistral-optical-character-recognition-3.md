@@ -70,7 +70,7 @@ Mistral OCR3 delivers next-generation OCR : accurate on complex cases, structure
 ##### Sources
 [Mistral AI - OCR 3](https://mistral.ai/news/mistral-ocr-3)
 
-[Test Le Chat by Mistral AI](https://chat.mistral.ai/chat)
+[Try Le Chat from Mistral AI](https://chat.mistral.ai/chat)
 
 ---
 

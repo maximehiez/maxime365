@@ -1,0 +1,86 @@
+---
+title: "Mistral 5 Nano et Flash, deux modèles ouverts en Preview"
+meta_title: ""
+description: ""
+date: 2026-12-21T10:00:00-05:00
+image: "/images/blog/ai/ai_mistral_introducing_mistral_5_nano_flash_thumbnail.png"
+categories: ["Mistral AI"]
+author: "Maxime Hiez"
+tags: ["IA", "MoE", "Multimodal", "Agentique"]
+draft: false
+---
+---
+
+##### Introduction
+*Mistral AI* a lancé, le 17 Décembre 2026, deux modèles à poids ouverts en *Public Preview* : *Mistral 5 Nano* et *Mistral 5 Flash*, développés avec *NVIDIA*. Nano vise les tâches de raisonnement et d'agents à fort volume, sensibles à la latence et au coût ; Flash cherche l'équilibre entre intelligence, vitesse et coût pour les agents et la programmation. Pour un administrateur Microsoft, aucun des deux n'est à ce jour, listé dans *Foundry* ni dans *Copilot*.
+
+---
+
+##### Architecture et capacités
+Les deux modèles reposent sur une architecture *Mixture of Experts* (*MoE*). Nano totalise 95 milliards de paramètres dont 7 milliards activés ; Flash en totalise 422 milliards dont 24 milliards activés. Tous deux offrent une fenêtre de contexte de 1M tokens et une sortie maximale de 256K tokens, et acceptent le texte et les images. Nano peut tourner sur un seul GPU *NVIDIA Hopper*.
+
+Les identifiants des modèles sont *mistral-5-nano* et *mistral-5-flash*. La page de Mistral ne précise ni les langues prises en charge ni l'appel d'outils.
+
+---
+
+##### Performances
+Les chiffres viennent de Mistral. Sur l'*Artificial Analysis Intelligence Index* v5.0.2, Flash obtient 40.4. Sur *CritPt v2* (sous-ensemble difficile), Mistral le donne comme le meilleur modèle ouvert, au-dessus de *Claude Fable 5.1*. Sur l'*AA Cyber Index*, Flash se classe premier parmi les modèles ouverts et Nano égale *Kimi K3.1*. Sur *CVDP*, Flash est à moins de deux points de Kimi K3.1.
+
+Sur un benchmark agentique interne de 301 tâches, établi par Mistral, les deux modèles dépassent largement Mistral Large 4 :
+
+|                                           | Référence (Large 4) | Nano  | Flash | DeepSeek V4.1 Flash 1214 | Kimi K3.1 Pro | Gemini 4 Neon | Claude Opus 5.5 | GPT-6.1 Sol |
+| :---------------------------------------: | :-----------------: | :---: | :---: | :----------------------: | :-----------: | :-----------: | :-------------: | :---------: |
+| Benchmark agentique (301 tâches, interne) | 27.6%               | 66.7% | 72.1% | 59.3%                    | 69.7%         | 74.3%         | 75.5%           | 82.9%       |
+
+Flash se place donc derrière *Gemini 4 Neon*, *Claude Opus 5.5* et *GPT-6.1 Sol* sur ce test. Mistral rapporte aussi une évaluation en aveugle de *Surge AI* où Flash l'emporte sur Kimi K3.1 Pro dans 68% des comparaisons et sur *DeepSeek V4.1 Flash 1214* dans 64%.
+
+---
+
+##### Cybersécurité et garde-fous
+Mistral affirme que les deux modèles refusent plus de requêtes cyber malveillantes que tout autre modèle à poids ouverts de la frontière, sans donner de chiffres. C'est une affirmation du fournisseur, à vérifier par vos propres essais.
+
+---
+
+##### Tarification et disponibilité
+Nano est accessible par l'API, depuis *console.mistral.ai*. Les poids de Flash sont liés depuis la page d'annonce, dans un dépôt de préversion sur *Hugging Face* ; la page de documentation de Nano en mentionne aussi un. Mistral cite aussi *OpenRouter*, et *Mistral Vibe* est ouvert à tous les utilisateurs payants. Pour la personnalisation, Mistral renvoie vers *Mistral Forge*.
+
+Les modèles sont sous la licence *Mistral Ecosystem Open-Weight 5*, une licence MIT modifiée : l'usage est libre, sauf pour les hébergeurs de modèles et les grandes entreprises qui en tirent de gros revenus. Les tests et les benchmarks sont permis. Aucun seuil n'est indiqué sur la page.
+
+Tarifs de préversion, par million de tokens :
+
+|                 | Nano    | Flash  |
+| :-------------: | :-----: | :----: |
+| Entrée          | 0.105$  | 0.21$  |
+| Sortie          | 0.30$   | 0.60$  |
+| Cache (lecture) | 0.0125$ | 0.025$ |
+
+<Notice type="note">Les tarifs sont ceux de la préversion et peuvent évoluer.</Notice>
+
+---
+
+##### Conclusion
+Nano et Flash visent le haut volume et les agents à bas coût, avec des tarifs de préversion bas (0.21$ / 0.60$ par million de tokens pour Flash) et un test interne favorable. Ces chiffres sont ceux de Mistral, et le test des 301 tâches est le sien. Côté Microsoft, il n'y a rien à activer aujourd'hui : mieux vaut surveiller Microsoft Learn, sachant que Large 4 a mis environ deux mois à passer de la préversion de Mistral à la disponibilité générale dans Copilot Studio.
+
+---
+
+##### Sources
+[Mistral AI - Mistral 5 Nano et Flash](https://mistral.ai/news/mistral-5)
+
+[Mistral AI - Mistral 5 Flash](https://docs.mistral.ai/models/mistral-5-flash)
+
+[Mistral AI - Mistral 5 Nano](https://docs.mistral.ai/models/mistral-5-nano)
+
+[Microsoft Learn - Foundry Models sold by Azure](https://learn.microsoft.com/fr-ca/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure)
+
+[Microsoft Learn - Model availability in Copilot Studio](https://learn.microsoft.com/fr-ca/microsoft-copilot-studio/agents-experience/authoring-agent-model-availability)
+
+[Microsoft Learn - Use the Mistral AI Large model](https://learn.microsoft.com/fr-ca/copilot/implement/mistral-ai-large)
+
+[Tester Le Chat de Mistral AI](https://chat.mistral.ai/chat)
+
+---
+
+
+Avez-vous apprécié cet article ? Vous avez des questions, commentaires ou suggestions, n'hésitez pas à m'envoyer un message depuis le formulaire de contact.
+
+N'oubliez pas de nous suivre et de partager cet article.

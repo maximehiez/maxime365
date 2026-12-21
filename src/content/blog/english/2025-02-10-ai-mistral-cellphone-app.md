@@ -50,7 +50,7 @@ Le Chat by Mistral AI is a versatile and powerful application that can transform
 ##### Sources
 [Mistral AI](https://mistral.ai/en)
 
-[Test Le Chat by Mistral AI](https://chat.mistral.ai/chat)
+[Try Le Chat from Mistral AI](https://chat.mistral.ai/chat)
 
 [App Store - Le Chat by Mistral AI](https://apps.apple.com/us/app/le-chat-by-mistral-ai/id6740410176)
 

@@ -77,7 +77,7 @@ Mistral OCR represents a significant advancement in optical character recognitio
 ##### Sources
 [Mistral AI - OCR](https://mistral.ai/news/mistral-ocr)
 
-[Test Le Chat by Mistral AI](https://chat.mistral.ai/chat)
+[Try Le Chat from Mistral AI](https://chat.mistral.ai/chat)
 
 ---
 
