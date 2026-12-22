@@ -1,0 +1,117 @@
+---
+title: "Anthropic unveils Claude Opus 5.6 and Sonnet 5.6"
+meta_title: ""
+description: ""
+date: 2026-12-22T10:00:00-05:00
+image: "/images/blog/ai/ai_anthropic_introducing_claude_opus_5_6_and_sonnet_5_6_thumbnail.png"
+categories: ["Anthropic"]
+author: "Maxime Hiez"
+tags: ["AI", "Claude", "Opus", "Sonnet", "API", "Agentic"]
+draft: false
+---
+---
+
+##### Introduction
+*Anthropic* announces *Claude Opus 5.6* and *Claude Sonnet 5.6*, two models launched together on December 21, 2026 for coding, analysis and design. Pricing is the same as Opus 5.5 and Sonnet 5.5, and both models improve on almost every published evaluation.
+
+---
+
+##### Two models, one shared foundation
+- <u>Claude Opus 5.6</u> : The model for long-running agentic work and knowledge work. Identifier *claude-opus-5-6*.
+- <u>Claude Sonnet 5.6</u> : The best balance of speed and intelligence, at the lower price of the two. Identifier *claude-sonnet-5-6*.
+
+Both models offer a 1M-token context window at standard pricing and up to 128K output tokens. Their knowledge cutoff is October 2026, against June 2026 for *Claude Fable 5.2*. The default effort is *medium* and adaptive reasoning is always on.
+
+---
+
+##### Performance
+On reference evaluations, each model at its highest published effort :
+
+|                            | Opus 5.6 | Opus 5.5 | Fable 5.2 | GPT-6.3 Astra | Gemini 4 Neon |
+| :------------------------: | :------: | :------: | :-------: | :-----------: | :-----------: |
+| FrontierCode 2.0           | 57.6%    | 47.3%    | 50.2%     | 44.1%         | 46.2%         |
+| Terminal-Bench 4.1         | 73.0%    | 69.2%    | 68.0%     | 67.3%         | 65.2%         |
+| Terminal-Bench-Science 0.1 | 79.3%    | 58.7%    | 74.6%     | 78.9%         | 70.5%         |
+| AutomationBench 1.5        | 63.0%    | 27.0%    | 45.0%     | 45.0%         | 71.0%         |
+
+|                            | Sonnet 5.6 | Sonnet 5.5 | Fable 5.2 | GPT-6.3 Astra | Gemini 4 Neon |
+| :------------------------: | :--------: | :--------: | :-------: | :-----------: | :-----------: |
+| FrontierCode 2.0           | 52.1%      | 42.2%      | 50.2%     | 44.1%         | 46.2%         |
+| Terminal-Bench 4.1         | 67.9%      | 68.8%      | 68.0%     | 67.3%         | 65.2%         |
+| Terminal-Bench-Science 0.1 | 74.9%      | 59.9%      | 74.6%     | 78.9%         | 70.5%         |
+| AutomationBench 1.5        | 50.0%      | 35.0%      | 45.0%     | 45.0%         | 71.0%         |
+
+Sonnet 5.6 is the only one of the two to slip on an evaluation : 67.9% on *Terminal-Bench 4.1*, against 68.8% for Sonnet 5.5. Opus 5.6 beats Fable 5.2 on all four lines, but *Gemini 4 Neon* leads on *AutomationBench 1.5* (71.0% against 63.0%) and *GPT-6.3 Astra* is close to Opus on *Terminal-Bench-Science 0.1* (78.9% against 79.3%).
+
+On *FrontierCode 2.0*, Opus 5.6 and Sonnet 5.6 are measured at *Xhigh* effort.
+
+---
+
+##### Coding and knowledge work
+Among the evaluations selected, the biggest gains are on agent tasks : *AutomationBench 1.5* goes from 27.0% to 63.0% for Opus. On the *AA Intelligence Index v5.1*, Opus 5.6 scores 65 against 55 for Opus 5.5, and Sonnet 5.6 scores 59 against 52 for Sonnet 5.5.
+
+- <u>Ramp</u> : Says that *"Claude Sonnet 5.6 is the first Sonnet model I've found usable as a daily driver"*, according to John Ruelas, Staff Software Engineer.
+- <u>Mozilla</u> : *"Claude Opus 5.6 found new security bugs in Firefox code we had already extensively scanned"*, according to Christian Holler, Principal Engineer.
+
+---
+
+##### Computer use
+Computer use is available in the *Claude* desktop app and in *Claude Code* for the *Pro*, *Max* and *Ultra* plans. For *Team* and *Enterprise*, it remains in beta.
+
+---
+
+##### Pricing
+Pricing is unchanged from the 5.5 models :
+
+|               | Opus 5.6 | Sonnet 5.6 |
+| :-----------: | :------: | :--------: |
+| Input         | 4$       | 2$         |
+| Output        | 20$      | 10$        |
+| Cache (read)  | 0.20$    | 0.10$      |
+| Cache (write) | 5$       | 2.50$      |
+
+Prices are in US dollars per million tokens, and the *Batch API* gives a 50% discount.
+
+A fast mode exists for Opus 5.6 : up to 2.5 times faster, at 8$ / 1M input tokens and 40$ / 1M output tokens. It is available on *Google Cloud*.
+
+From December 21, 2026 to January 3, 2027, 4 PM Pacific Time, Anthropic is offering up to twice the usage on eligible *Pro*, *Max*, *Ultra*, *Team* and seat-based *Enterprise* plans.
+
+---
+
+##### Availability and lifecycle
+Both models are available on the *Claude Platform*, *Amazon Web Services*, *Google Cloud* and *Microsoft Foundry*. On the platforms operated by Anthropic, retirement is planned no earlier than December 21, 2027.
+
+---
+
+##### Alignment and safeguards
+On the automated behavioral audit, both models match or beat their predecessors on 10 of the 11 measures. The *"acting against the constitution"* behavior drops to 0.5% for Opus 5.6 and 0.6% for Sonnet 5.6, against 2.3% for Opus 5.5 and 5.0% for Sonnet 5.5. The safeguards redirect most flagged requests to an earlier model, and the user is informed :
+- <u>Biology</u> : Blocked Opus 5.6 requests are redirected to Opus 5, and Sonnet 5.6 gets these safeguards for the first time, with redirection to Sonnet 5.5.
+- <u>Cryptography, advanced mathematics and pretraining</u> : Classifiers redirect to Opus 5.5 or Sonnet 5.5. The one on LLM pretraining applies to Opus 5.6 only.
+- <u>Cybersecurity</u> : The classifiers are those of the 5.5 models.
+
+Opus 5.6 is available with *Zero Data Retention* for *Enterprise* customers.
+
+<Notice type="warning">Reasoning is always on for both models : a request that turns it off returns an error. Teams running Sonnet 5.5 without reasoning need to set the effort to *Low* and increase *max_tokens*.</Notice>
+
+---
+
+##### Conclusion
+Opus 5.6 and Sonnet 5.6 raise performance without touching the price list : the gain comes at constant cost. For teams already on the 5.5 models, migrating is mostly a matter of testing, with always-on reasoning as the only blocker, and Sonnet 5.6's slight dip on *Terminal-Bench 4.1* to check against your own workloads.
+
+---
+
+##### Sources
+[Anthropic - Claude Opus 5.6 and Sonnet 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6)
+
+[Chat with Claude Opus 5.6 and Sonnet 5.6](https://claude.ai)
+
+[Anthropic - Claude models overview](https://platform.claude.com/docs/en/about-claude/models/overview)
+
+[Anthropic - Claude pricing](https://platform.claude.com/docs/en/about-claude/pricing)
+
+---
+
+
+Did you enjoy this post ? If you have any questions, comments or suggestions, please feel free to send me a message from the contact form.
+
+Don't forget to follow us and share this post.
