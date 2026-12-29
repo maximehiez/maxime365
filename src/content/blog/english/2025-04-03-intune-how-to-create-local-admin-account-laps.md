@@ -20,7 +20,7 @@ Check the February 2025 article [HERE](https://maxime.hiez.ca/en/blog/2025-02-17
 
 ##### Prerequisites
 **<u>A Windows 11 PC</u>**
-- A Windows 11 24h2 PC enrolled in Intune.
+- A Windows 11 24H2 PC enrolled in Intune.
 
 **<u>An Entra ID group</u>**
 - An Entra ID security group that contains the relevant PCs.

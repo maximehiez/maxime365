@@ -1,0 +1,91 @@
+---
+title: "Claude Opus 5.6 et Sonnet 5.6 dans Copilot (et Foundry)"
+meta_title: ""
+description: ""
+date: 2026-12-27T10:00:00-05:00
+image: "/images/blog/copilot/copilot_anthropic_claude_opus_5_6_sonnet_5_6_thumbnail.png"
+categories: ["Copilot"]
+author: "Maxime Hiez"
+tags: ["IA", "Claude", "Opus", "Sonnet", "Copilot Cowork", "Copilot Studio"]
+draft: false
+---
+---
+
+##### Introduction
+*Claude Opus 5.6* et *Claude Sonnet 5.6* sont disponibles dans *Microsoft Foundry* depuis le 21 Décembre 2026, en disponibilité générale. Dans *Microsoft Copilot*, le déploiement a commencé le 22 Décembre 2026 pour les utilisateurs éligibles.
+
+Voir l'article sur Claude Opus 5.6 et Sonnet 5.6 [ICI](https://maxime.hiez.ca/blog/2026-12-22-ai-anthropic-introducing-claude-opus-5-6-and-sonnet-5-6).
+
+---
+
+##### Déployer dans Foundry
+Depuis le portail Foundry (bascule *New Foundry* activée), le chemin est *Build* > *Catalog* > *Model Catalog*, puis le modèle, *Deploy* et *Custom settings*. Les conditions de l'*Azure Marketplace* sont à accepter, avec la portée (*Global* ou *Data Zone*). 
+
+Deux versions existent : la version 1, hébergée sur l'infrastructure d'*Anthropic*, et la version 2, hébergée sur Azure. L'option *Default settings* choisit la version 2 quand elle existe ; *Custom settings* permet de choisir.
+- <u>Claude Opus 5.6</u> : Version 1 seulement, en Global Standard
+- <u>Claude Sonnet 5.6</u> : Version 1 en Global Standard, version 2 en Global Standard et Data Zone Standard (États-Unis), réservée aux clients éligibles
+<br/>
+
+En *Global Standard*, les deux modèles sont déployables dans huit régions américaines (dont *eastus2* et *westus3*) et, pour l'Europe, uniquement dans *swedencentral*. *Data Zone Standard* (États-Unis) couvre les mêmes régions américaines pour Sonnet 5.6, sans Europe.
+
+<Notice type="info">Avec la version hébergée sur Anthropic, les données peuvent être traitées hors de la région Azure sélectionnée. Avec la version Azure, les données au repos restent dans la géographie choisie. Opus 5.6 n'a que la première option.</Notice>
+
+---
+
+##### Facturation et quotas
+Les prix Foundry, par million de tokens, sont les suivants.
+
+| Modèle     | Entrée | Sortie | Lecture cache | Écriture cache | Écriture cache (1 h) |
+| :--------: | :----: | :----: | :-----------: | :------------: | :------------------: |
+| Opus 5.6   | 4$     | 20$    | 0.20$         | 5$             | 8$                   |
+| Sonnet 5.6 | 2$     | 10$    | n.d.          | n.d.           | n.d.                 |
+
+L'achat passe par l'Azure Marketplace, avec Anthropic comme vendeur, et la dépense compte vers le *MACC*. Il faut un abonnement payant à l'utilisation et un rôle *Contributor* ou *Owner* ; les abonnements *CSP*, les essais gratuits et les comptes Entreprise sud-coréens sont exclus.
+
+Les quotas par défaut sont identiques pour les deux modèles, en Enterprise, *MCA-E* et *Pay-As-You-Go* : 5 000 requêtes, 5 000 000 de tokens d'entrée et 1 000 000 de tokens de sortie par minute.
+
+---
+
+##### Ce que les administrateurs doivent savoir dans Copilot
+Les modèles arrivent dans *Copilot Cowork*, *Copilot Studio*, *Copilot Chat*, *Word*, *Excel* et *PowerPoint*. La disponibilité peut varier selon la région et l'organisation.
+
+Le contrôle se trouve dans le *Microsoft 365 Admin Center* : *Copilot* > *Settings* > *View all* > *AI providers operating as Microsoft subprocessors* > *Anthropic*. L'option *Choose which users can access Anthropic models* offre tous les utilisateurs, des utilisateurs et groupes précis, ou personne. Le rôle *AI Administrator* ou *Global Administrator* est requis. Ils sont activés par défaut pour la plupart des clients du cloud commercial.
+
+Opus 5.6 est un modèle couvert (*Covered Model*), réservé à un usage interne : aucun utilisateur externe ne doit y accéder par Copilot. Pour les organisations éligibles, Anthropic agit comme sous-traitant de Microsoft, le *DPA* s'applique et rien n'est conservé. Les autres doivent activer l'option *Anthropic models with Data Retention*, désactivée par défaut : personne n'a accès avant ce choix. Anthropic conserve alors la plupart des entrées et sorties jusqu'à 30 jours, et jusqu'à deux ans pour le contenu signalé par ses classificateurs. Sonnet 5.6 est disponible avec Anthropic comme sous-traitant de Microsoft, sans conservation de données ; la rétention est désactivée par défaut pour tous les clients.
+
+Dans Copilot Studio, des contrôles supplémentaires existent dans le *Power Platform Admin Center*.
+
+Les modèles ne sont pas disponibles pour GCC, GCC High, DoD ni les autres clouds souverains.
+
+<Notice type="warning">Depuis le 9 Décembre 2026, l'option *Models hosted within the EU* de l'*EU Data Boundary* ne couvre que *Claude Opus 5.5* et *Sonnet 5.5*. Le traitement d'Opus 5.6 et de Sonnet 5.6 n'est pas couvert par cet engagement.</Notice>
+
+---
+
+##### Conclusion
+Le point de vigilance est l'accès, non la disponibilité. Dans Copilot, vérifier le paramètre Anthropic : Opus 5.6 impose l'éligibilité au statut de sous-traitant ou la rétention par Anthropic, et le traitement reste hors de l'EU Data Boundary. Dans Foundry, une exigence de résidence européenne n'a que swedencentral, en Global Standard : le traitement n'y est pas limité à l'Europe, et l'hébergement Anthropic (seule option d'Opus 5.6) peut sortir d'Azure. Aucune licence Copilot requise ni date de fin du déploiement n'est publiée.
+
+---
+
+##### Sources
+[Microsoft - Techcommunity](https://techcommunity.microsoft.com/t5/microsoft-copilot-blog/available-today-anthropic-s-claude-opus-5-6-and-claude-sonnet-5/ba-p/4584239)
+
+[Microsoft - Techcommunity](https://techcommunity.microsoft.com/t5/microsoft-foundry-blog/claude-opus-5-6-and-claude-sonnet-5-6-now-available-in-microsoft/ba-p/4583401)
+
+[Microsoft Learn - Modèles Claude de Anthropic dans Microsoft Online Services](https://learn.microsoft.com/fr-ca/copilot/implement/connect-to-ai-subprocessor)
+
+[Microsoft Learn - Modèles Claude dans Microsoft Foundry](https://learn.microsoft.com/fr-ca/azure/foundry/foundry-models/concepts/claude-models)
+
+[Microsoft Learn - Déployer et utiliser des modèles Claude dans Microsoft Foundry](https://learn.microsoft.com/fr-ca/azure/foundry/foundry-models/how-to/use-foundry-models-claude)
+
+[Microsoft Learn - Modèles de fonderie provenant de partenaires et de la communauté](https://learn.microsoft.com/fr-ca/azure/foundry/foundry-models/concepts/models-from-partners#region-availability-by-deployment-type)
+
+[Microsoft Learn - Quotas de modèle Claude et limites de taux](https://learn.microsoft.com/fr-ca/azure/foundry/foundry-models/concepts/claude-models-quotas-limits)
+
+[Microsoft Learn - Comparer les options d'hébergement pour les modèles Claude dans Microsoft Foundry](https://learn.microsoft.com/fr-ca/azure/foundry/foundry-models/concepts/claude-models-hosting-comparison)
+
+---
+
+
+Avez-vous apprécié cet article ? Vous avez des questions, commentaires ou suggestions, n'hésitez pas à m'envoyer un message depuis le formulaire de contact.
+
+N'oubliez pas de nous suivre et de partager cet article.

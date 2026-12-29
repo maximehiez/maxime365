@@ -1,5 +1,5 @@
 ---
-title: "Purview DLP ajoute un emplacement pour les agents IA locaux"
+title: "DLP Purview ajoute un emplacement pour les agents IA locaux"
 meta_title: ""
 description: ""
 date: 2026-11-19T10:00:00-05:00
